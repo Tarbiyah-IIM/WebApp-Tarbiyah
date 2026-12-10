@@ -19,9 +19,15 @@ test('admin workspace shell syncs menu links and portal pages live to public rou
     await page.goto('/admin');
 
     await expect(page.getByRole('navigation', { name: 'Main Navigation' })).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: 'Menu admin' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Menu & Kontak', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Halaman Portal', exact: true })).toBeVisible();
+    const adminTree = page.getByTestId('admin-sidebar-tree');
+    await expect(adminTree).toBeVisible();
+    await expect(page.getByTestId('admin-tree-group-site')).toBeVisible();
+    await expect(page.getByTestId('admin-tree-group-home')).toBeVisible();
+    await expect(page.getByTestId('admin-tree-group-programs')).toBeVisible();
+    await expect(page.getByTestId('admin-tree-group-academic')).toBeVisible();
+    await expect(page.getByTestId('admin-tree-group-publications')).toBeVisible();
+    await expect(page.getByTestId('admin-tree-group-rpl')).toBeVisible();
+    await expect(adminTree.getByRole('button', { name: 'Menu & Kontak', exact: true })).toBeVisible();
 
     await expect(page.getByTestId('theme-toggle')).toHaveText('');
     await page.getByTestId('theme-toggle').click();
@@ -30,17 +36,23 @@ test('admin workspace shell syncs menu links and portal pages live to public rou
     await page.getByTestId('theme-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    await page.getByRole('button', { name: 'Menu & Kontak', exact: true }).click();
+    await adminTree.getByRole('button', { name: 'Menu & Kontak', exact: true }).click();
     const calendarInput = page.getByLabel('Akademik — Kalender Akademik');
     await calendarInput.fill('https://ft.iim.ac.id/kalender-2026');
     await page.getByRole('button', { name: 'Simpan Menu Navigasi' }).click();
     await expect(page.getByText('Tautan menu navigasi disimpan & disinkronkan!')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Halaman Portal', exact: true }).click();
+    await page.getByTestId('admin-tree-group-programs').click();
+    await adminTree.getByRole('button', { name: 'Pendidikan Agama Islam', exact: true }).click();
     const badgeInput = page.getByLabel('Badge / Status Akreditasi');
     await badgeInput.fill('Akreditasi Unggul E2E');
     await page.getByRole('button', { name: 'Simpan Halaman Ini' }).click();
     await expect(page.getByText('Konten halaman portal disimpan & disinkronkan!')).toBeVisible();
+
+    await page.getByTestId('admin-tree-group-rpl').click();
+    await adminTree.getByRole('button', { name: 'Pedoman RPL', exact: true }).click();
+    await expect(page.getByLabel('RPL — Pedoman RPL')).toBeVisible();
+    await expect(page.getByLabel('Akademik — Kalender Akademik')).toHaveCount(0);
 
     await page.goto('/');
     const mainNav = page.getByRole('navigation', { name: 'Main Navigation' });
@@ -56,7 +68,8 @@ test('admin workspace shell syncs menu links and portal pages live to public rou
     await expect(page.getByText('Akreditasi Unggul E2E').first()).toBeVisible();
 
     await page.goto('/admin');
-    await page.getByRole('button', { name: 'Halaman Portal', exact: true }).click();
+    await page.getByTestId('admin-tree-group-programs').click();
+    await page.getByTestId('admin-nav-program-pai').click();
     await page.getByRole('button', { name: 'Kembalikan Default' }).click();
     await expect(page.getByText('Halaman dikembalikan ke konten bawaan.')).toBeVisible();
   } finally {
@@ -188,7 +201,8 @@ test('portal pages cross-locale reset keeps sibling language overrides intact', 
     expect(seedRes.ok()).toBeTruthy();
 
     await page.goto('/admin');
-    await page.getByRole('button', { name: 'Halaman Portal', exact: true }).click();
+    await page.getByTestId('admin-tree-group-programs').click();
+    await page.getByTestId('admin-nav-program-pai').click();
     await expect(page.getByLabel('Badge / Status Akreditasi')).toHaveValue('Akreditasi ID Tersimpan');
 
     await switchLanguage(page, 'en');
@@ -211,7 +225,8 @@ test('portal pages cross-locale reset keeps sibling language overrides intact', 
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Admin menu' })).toBeVisible();
     await switchLanguage(page, 'id');
-    await page.getByRole('button', { name: 'Halaman Portal', exact: true }).click();
+    await page.getByTestId('admin-tree-group-programs').click();
+    await page.getByTestId('admin-nav-program-pai').click();
     await expect(page.getByLabel('Badge / Status Akreditasi')).toHaveValue('Akreditasi ID Tersimpan');
     await page.getByRole('button', { name: 'Kembalikan Default' }).click();
     await expect(page.getByText('Halaman dikembalikan ke konten bawaan.')).toBeVisible();
@@ -243,7 +258,8 @@ test('portal pages ID/EN saves avoid locales.id bloat and canceled news upload c
 
   try {
     await page.goto('/admin');
-    await page.getByRole('button', { name: 'Halaman Portal', exact: true }).click();
+    await page.getByTestId('admin-tree-group-programs').click();
+    await page.getByTestId('admin-nav-program-pai').click();
     await page.getByLabel('Badge / Status Akreditasi').fill('Unggul ID Bersih');
     await page.getByLabel('Tautan Info PMB').fill('https://pmb.iimsurakarta.ac.id/id');
     await page.getByRole('button', { name: 'Simpan Halaman Ini' }).click();
@@ -265,7 +281,7 @@ test('portal pages ID/EN saves avoid locales.id bloat and canceled news upload c
     expect(programsJson.pai?.locales?.en?.pmbUrl).toBe('https://pmb.iimsurakarta.ac.id/en');
 
     await switchLanguage(page, 'id');
-    await page.getByRole('button', { name: 'Berita', exact: true }).click();
+    await page.getByTestId('admin-nav-news').click();
     await page.getByRole('button', { name: 'Tambah Berita' }).first().click();
 
     const dialog = page.getByRole('dialog');

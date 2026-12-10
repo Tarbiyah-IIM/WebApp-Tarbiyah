@@ -406,6 +406,39 @@ export default {
       users: 'Pengguna & Peran'
     },
     viewWebsite: 'Lihat Website',
+    tree: {
+      structureTab: 'Struktur',
+      backToSite: 'Website',
+      profileSection: 'Profil & Visi Misi',
+      academicLinks: 'Tautan Akademik Eksternal',
+      showAllLinks: 'Lihat Semua Tautan & Kontak',
+      groups: {
+        site: {
+          label: 'Halaman Situs',
+          desc: 'Pengaturan global portal, kontak resmi, dan akses admin.'
+        },
+        home: {
+          label: 'Halaman Beranda',
+          desc: 'Susunan bagian pada halaman Beranda. Pilih bagian di bawah atau dari pohon halaman untuk mengelola konten.'
+        },
+        programs: {
+          label: 'Halaman Program Studi',
+          desc: 'Pilih program studi (PAI, PGMI, PIAUD) atau data dosen untuk mengelola detail prodi.'
+        },
+        academic: {
+          label: 'Halaman Akademik',
+          desc: 'Kelola halaman layanan akademik serta tautan eksternal pada menu Akademik.'
+        },
+        publications: {
+          label: 'Halaman Publikasi',
+          desc: 'Kelola halaman PPL, PKN, Jurnal, serta tautan Penelitian & Pengabdian.'
+        },
+        rpl: {
+          label: 'Halaman RPL',
+          desc: 'Kelola tautan Pedoman, Peraturan, dan SK RPL yang terhubung ke menu portal.'
+        }
+      }
+    },
     openMenuAria: 'Buka menu admin',
     closeMenuAria: 'Tutup menu admin',
     syncedBadge: 'Tersinkron ke Portal',

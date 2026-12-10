@@ -1,14 +1,16 @@
 <script setup>
-import { reactive, watch } from 'vue';
+import { computed, nextTick, reactive, watch } from 'vue';
 import { DEFAULT_CONTACTS, DEFAULT_NAV_LINKS, safeParseCmsJson } from '../../composables/usePortalContent.js';
 import { useI18n } from '../../composables/useI18n.js';
 
 const props = defineProps({
   settings: { type: Object, required: true },
-  syncing: { type: Boolean, default: false }
+  syncing: { type: Boolean, default: false },
+  sectionFocus: { type: String, default: 'all' },
+  focusField: { type: String, default: '' }
 });
 
-const emit = defineEmits(['save-settings']);
+const emit = defineEmits(['save-settings', 'show-all']);
 const { t } = useI18n();
 
 const navForm = reactive({ ...DEFAULT_NAV_LINKS });
@@ -24,6 +26,25 @@ const navKeys = [
   'rplRegulations',
   'rplDecree'
 ];
+
+const navSectionMap = {
+  academic: ['activeLetter', 'calendar', 'curriculum', 'munaqasyah'],
+  publication: ['research'],
+  rpl: ['rplGuide', 'rplRegulations', 'rplDecree']
+};
+
+const visibleNavKeys = computed(() => navSectionMap[props.sectionFocus] || navKeys);
+const showContactsForm = computed(() => props.sectionFocus === 'all');
+
+watch(
+  [() => props.sectionFocus, () => props.focusField],
+  async ([, field]) => {
+    if (!field || typeof document === 'undefined') return;
+    await nextTick();
+    document.getElementById(`cms-nav-${field}`)?.focus();
+  },
+  { immediate: true }
+);
 
 const contactKeys = [
   'waPmbUrl',
@@ -89,17 +110,27 @@ function saveContacts() {
           <h2 class="text-lg font-extrabold text-brand-900">{{ t('adminDashboard.cmsPanel.portalMenus.heading') }}</h2>
           <p class="mt-1 text-xs text-slate-500">{{ t('adminDashboard.cmsPanel.portalMenus.subtitle') }}</p>
         </div>
-        <button
-          type="submit"
-          :disabled="syncing"
-          class="min-h-[42px] rounded-xl bg-brand-600 px-5 text-xs font-bold text-white hover:bg-brand-700 disabled:opacity-50"
-        >
-          {{ t('adminDashboard.cmsPanel.portalMenus.saveNavBtn') }}
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            v-if="sectionFocus !== 'all'"
+            type="button"
+            class="min-h-[42px] rounded-xl border border-surface-border bg-surface-page px-4 text-xs font-bold text-slate-700 hover:bg-brand-50 hover:text-brand-700"
+            @click="emit('show-all')"
+          >
+            {{ t('adminDashboard.tree.showAllLinks') }}
+          </button>
+          <button
+            type="submit"
+            :disabled="syncing"
+            class="min-h-[42px] rounded-xl bg-brand-600 px-5 text-xs font-bold text-white hover:bg-brand-700 disabled:opacity-50"
+          >
+            {{ t('adminDashboard.cmsPanel.portalMenus.saveNavBtn') }}
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div v-for="key in navKeys" :key="key">
+        <div v-for="key in visibleNavKeys" :key="key">
           <label :for="`cms-nav-${key}`" class="mb-1.5 block text-xs font-bold text-slate-600">
             {{ t(`adminDashboard.cmsPanel.portalMenus.fields.${key}`) }}
           </label>
@@ -109,12 +140,17 @@ function saveContacts() {
             type="text"
             placeholder="https://... atau /path"
             class="min-h-[42px] w-full rounded-xl border border-surface-border px-3.5 text-sm"
+            :class="focusField === key ? 'border-brand-500 ring-2 ring-brand-500/20' : ''"
           />
         </div>
       </div>
     </form>
 
-    <form class="rounded-2xl border border-surface-border bg-white p-6 shadow-card space-y-5" @submit.prevent="saveContacts">
+    <form
+      v-if="showContactsForm"
+      class="rounded-2xl border border-surface-border bg-white p-6 shadow-card space-y-5"
+      @submit.prevent="saveContacts"
+    >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-brand-900">{{ t('adminDashboard.cmsPanel.portalMenus.contactsHeading') }}</h2>

@@ -12,7 +12,8 @@ test('admin manages study program lecturers with photo cleanup and syncs leaders
 
   try {
     await page.goto('/admin');
-    await page.getByRole('button', { name: /Dosen & Pimpinan/ }).click();
+    await page.getByTestId('admin-tree-group-programs').click();
+    await page.getByTestId('admin-nav-lecturers').click();
     await page.getByTestId('admin-add-lecturer').click();
 
     const dialog = page.getByRole('dialog');
@@ -164,7 +165,8 @@ test('admin manages study program lecturers with photo cleanup and syncs leaders
     await expect(page.getByRole('dialog').getByRole('heading', { level: 1, name: 'Profil E2E Ahmad Darmawan' })).toBeVisible();
 
     await page.goto('/admin');
-    await page.getByRole('button', { name: /Dosen & Pimpinan/ }).click();
+    await page.getByTestId('admin-tree-group-programs').click();
+    await page.getByTestId('admin-nav-lecturers').click();
     const adminCard = page.locator('[data-testid="admin-lecturer-grid"] article').filter({ hasText: lecturerName });
     await adminCard.getByRole('button', { name: 'Hapus' }).click();
     const confirmModal = page.getByRole('dialog');

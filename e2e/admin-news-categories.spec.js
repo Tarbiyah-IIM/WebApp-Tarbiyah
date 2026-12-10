@@ -54,7 +54,7 @@ test('admin manages news categories; refuses deletion while category is assigned
     categoryNames.splice(categoryNames.indexOf(category.name), 1);
 
     await page.goto('/admin');
-    await page.getByRole('button', { name: 'Berita', exact: true }).click();
+    await page.getByTestId('admin-nav-news').click();
     await expect(page.getByRole('heading', { name: 'Kategori Berita' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Hapus kategori.*Akademik/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /Hapus kategori.*Benchmarking/ })).toBeVisible();
@@ -207,7 +207,7 @@ test('admin manages news categories; refuses deletion while category is assigned
     }
 
     await page.goto('/admin');
-    await page.getByRole('button', { name: 'Berita', exact: true }).click();
+    await page.getByTestId('admin-nav-news').click();
     await expect(page.locator('[data-testid="admin-news-grid"] article')).toHaveCount(6);
     await expect(page.getByRole('heading', { name: fullArticle.name })).toBeVisible();
     const adminNav = page.getByRole('navigation', { name: 'Navigasi Halaman Berita' });
@@ -216,7 +216,7 @@ test('admin manages news categories; refuses deletion while category is assigned
     await expect(page.locator('[data-testid="admin-news-grid"] article').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: createdBulkNames[0] })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Agenda', exact: true }).click();
+    await page.getByTestId('admin-nav-agendas').click();
     await expect(page.getByRole('heading', { name: 'Daftar Agenda' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tambah Agenda' })).toHaveCount(1);
     await page.getByRole('button', { name: 'Tambah Agenda' }).click();

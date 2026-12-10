@@ -641,9 +641,10 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     const admin = await loginViaApi();
     await page.goto('/admin');
 
-    await expect(page.getByRole('button', { name: 'CMS Halaman Utama' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Pengguna & Peran' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Katalog & Persetujuan' })).toHaveCount(0);
+    const adminTree = page.getByTestId('admin-sidebar-tree');
+    await expect(adminTree.getByRole('button', { name: 'CMS Halaman Utama' })).toBeVisible();
+    await expect(adminTree.getByRole('button', { name: 'Pengguna & Peran' })).toBeVisible();
+    await expect(adminTree.getByRole('button', { name: 'Katalog & Persetujuan' })).toHaveCount(0);
     await expect(page.getByText('Email Kontak')).toHaveCount(0);
 
     const landingRes = await page.request.get('/api/v1/landing');
@@ -654,17 +655,17 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await expect(page.getByTestId('theme-toggle')).toHaveText('');
     await switchLanguage(page, 'en');
     await expect(page.getByRole('heading', { name: 'Faculty of Tarbiyah Portal Management' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Users & Roles' })).toBeVisible();
+    await expect(adminTree.getByRole('button', { name: 'Users & Roles' })).toBeVisible();
     await switchLanguage(page, 'id');
 
-    await page.getByRole('button', { name: 'Statistik', exact: true }).click();
+    await adminTree.getByRole('button', { name: 'Statistik', exact: true }).click();
     await expect(page.getByTestId('stats-filtered-heading')).toHaveText('Strip Hero');
     await expect(page.locator('article .rounded-full', { hasText: /^journey$/i })).toHaveCount(0);
     await page.getByTestId('stat-group-select').selectOption('journey');
     await expect(page.getByTestId('stats-filtered-heading')).toHaveText('Tarbiyah dalam Angka');
     await expect(page.locator('article .rounded-full', { hasText: /^hero$/i })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Pengguna & Peran', exact: true }).click();
+    await adminTree.getByRole('button', { name: 'Pengguna & Peran', exact: true }).click();
     await page.getByTestId('open-account-modal-btn').click();
     const accountDialog = page.getByRole('dialog', { name: 'Pengaturan Akun (ID/Email & Passcode)' });
     await expect(accountDialog).toBeVisible();
@@ -672,7 +673,7 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await page.keyboard.press('Escape');
     await expect(accountDialog).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'CMS Halaman Utama', exact: true }).click();
+    await adminTree.getByRole('button', { name: 'CMS Halaman Utama', exact: true }).click();
     const titleInput = page.getByLabel('Judul Hero');
     await expect(titleInput).toHaveValue(/.+/);
     const originalTitle = await titleInput.inputValue();

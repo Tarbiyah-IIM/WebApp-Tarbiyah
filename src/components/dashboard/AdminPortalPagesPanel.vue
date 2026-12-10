@@ -10,7 +10,9 @@ import { useUiStore } from '../../stores/ui.store.js';
 const props = defineProps({
   settings: { type: Object, required: true },
   syncing: { type: Boolean, default: false },
-  uploadHandler: { type: Function, required: true }
+  uploadHandler: { type: Function, required: true },
+  initialKey: { type: String, default: '' },
+  hideSelector: { type: Boolean, default: false }
 });
 
 const emit = defineEmits(['save-settings']);
@@ -18,7 +20,17 @@ const { t } = useI18n();
 const toast = useToast();
 const ui = useUiStore();
 
-const selectedKey = ref('program:pai');
+const selectedKey = ref(props.initialKey || 'program:pai');
+
+watch(
+  () => props.initialKey,
+  (nextKey) => {
+    if (nextKey) {
+      selectedKey.value = nextKey;
+    }
+  },
+  { immediate: true }
+);
 const uploading = ref(false);
 const fileInputRef = ref(null);
 const draft = ref({});
@@ -369,7 +381,10 @@ function resetCurrentDefault() {
 
 <template>
   <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
-    <aside class="rounded-2xl border border-surface-border bg-white p-4 shadow-card space-y-4 xl:col-span-4">
+    <aside
+      v-if="!hideSelector"
+      class="rounded-2xl border border-surface-border bg-white p-4 shadow-card space-y-4 xl:col-span-4"
+    >
       <div>
         <h2 class="text-base font-extrabold text-brand-900">{{ t('adminDashboard.cmsPanel.portalPages.heading') }}</h2>
         <p class="mt-1 text-xs text-slate-500">{{ t('adminDashboard.cmsPanel.portalPages.subtitle') }}</p>
@@ -419,7 +434,8 @@ function resetCurrentDefault() {
     </aside>
 
     <form
-      class="rounded-2xl border border-surface-border bg-white p-6 shadow-card space-y-5 xl:col-span-8"
+      class="rounded-2xl border border-surface-border bg-white p-6 shadow-card space-y-5"
+      :class="hideSelector ? 'xl:col-span-12' : 'xl:col-span-8'"
       @submit.prevent="saveCurrent"
     >
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-4">

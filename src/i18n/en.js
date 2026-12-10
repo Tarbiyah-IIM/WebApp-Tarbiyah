@@ -406,6 +406,39 @@ export default {
       users: 'Users & Roles'
     },
     viewWebsite: 'View Website',
+    tree: {
+      structureTab: 'Structure',
+      backToSite: 'Website',
+      profileSection: 'Profile (Vision, Mission & Structure)',
+      academicLinks: 'External Academic Links',
+      showAllLinks: 'Show All Links & Contacts',
+      groups: {
+        site: {
+          label: 'Site Pages',
+          desc: 'Global portal settings, official contacts, and admin access.'
+        },
+        home: {
+          label: 'Home Page',
+          desc: 'Sections on the Home page. Select a section below or from the page tree to manage its content.'
+        },
+        programs: {
+          label: 'Study Programs',
+          desc: 'Select a study program (PAI, PGMI, PIAUD) or lecturers to manage program details.'
+        },
+        academic: {
+          label: 'Academic Pages',
+          desc: 'Manage academic service pages and external links under the Academic menu.'
+        },
+        publications: {
+          label: 'Publications Pages',
+          desc: 'Manage PPL, PKN, Journal pages, and Research & Community Service links.'
+        },
+        rpl: {
+          label: 'RPL Pages',
+          desc: 'Manage RPL Guide, Regulations, and Decree links connected to the portal menu.'
+        }
+      }
+    },
     openMenuAria: 'Open admin menu',
     closeMenuAria: 'Close admin menu',
     syncedBadge: 'Synced to Portal',
