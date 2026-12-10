@@ -72,6 +72,7 @@ const relatedPages = computed(() =>
     :title="pageData?.title || t('portalPages.common.notFoundTitle')"
     :missing="!pageData"
     :hide-sidebar="Boolean(pageData?.hideSidebar)"
+    :force-back-home="Boolean(pageData?.hideSidebarTop || pageData?.sidebarAction)"
     :hide-contact-card="Boolean(pageData?.hideContactCard)"
     :other-title="pageData?.customOtherTitle || t('portalPages.common.otherPagesHeading')"
     :other-links="pageData?.customOtherLinks || relatedPages"

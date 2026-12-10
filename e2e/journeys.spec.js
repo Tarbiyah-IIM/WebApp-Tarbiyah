@@ -366,6 +366,7 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     );
     await expect(page.locator('main aside').getByText('Pusat Layanan Tarbiyah')).toHaveCount(0);
     await expect(page.locator('main aside').getByText('Kembali ke Beranda')).toHaveCount(0);
+    await expect(page.locator('main a', { hasText: 'Kembali ke Beranda' })).toHaveAttribute('href', '/');
     await expect(page.getByRole('heading', { name: 'Dokumen Terkait Ujian Lisan' })).toBeVisible();
     await expect(page.locator('main aside').getByText('Jurnal Fakultas Tarbiyah')).toHaveCount(0);
 
@@ -402,9 +403,11 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
 
     await switchLanguage(page, 'en');
     await expect(page.getByRole('heading', { level: 1, name: 'Comprehensive Examination' })).toBeVisible();
+    await expect(page.locator('main a', { hasText: 'Back to Home' })).toHaveAttribute('href', '/');
     await switchLanguage(page, 'id');
     await page.goto('/publikasi/ppl');
     await expect(page.getByRole('heading', { level: 1, name: 'Praktek Pengalaman Lapangan (PPL)' })).toBeVisible();
+    await expect(page.locator('main a', { hasText: 'Kembali ke Beranda' })).toHaveAttribute('href', '/');
     await expect(page.getByText('Pendaftaran (Akses Awal)')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Closed' })).toBeVisible();
     await expect(page.getByText('Pusat Layanan Tarbiyah')).toHaveCount(0);
@@ -595,7 +598,7 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     const isolatedAdmin = await createIsolatedAdmin('E2E Portal Admin');
 
     await page.goto('/admin');
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/login\?redirect=(?:\/|%2F)admin/);
     await expect(page.getByRole('heading', { name: 'Masuk Portal Tarbiyah' })).toHaveCSS('text-align', 'center');
     await expect(page.getByText('Masuk ke panel manajemen Fakultas Tarbiyah')).toHaveCSS('text-align', 'center');
     await expect(page.getByPlaceholder('Masukkan Email atau ID Anda')).toBeVisible();
