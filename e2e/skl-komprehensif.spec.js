@@ -82,13 +82,19 @@ test.describe('Portal SKL Ujian Komprehensif (/SKL-Komprehensif)', () => {
     await page.getByRole('link', { name: 'Surat Keterangan Lulus' }).click();
     await expect(page).toHaveURL(/\/SKL-Komprehensif/);
     await expect(page.getByRole('heading', { level: 1, name: 'Surat Keterangan Lulus Ujian Lisan' })).toBeVisible();
+    const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(breadcrumb).toContainText('Beranda');
+    await expect(breadcrumb).not.toContainText('nav.home');
+    await expect(page.getByText('Masukkan Nama atau NIM minimal 2 karakter, lalu klik Lihat Surat')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Kembali ke Beranda' })).toHaveCount(0);
 
-    await page.getByPlaceholder(/Ketik nama lengkap/i).fill('a');
+    await page.getByPlaceholder('Masukan Nama atau NIM anda').fill('a');
     await page.getByRole('button', { name: 'Cari Nama' }).click();
     await expect(page.getByRole('alert')).toContainText('minimal 2 karakter');
 
-    await page.getByPlaceholder(/Ketik nama lengkap/i).fill('Siti Aisyah');
+    await page.getByPlaceholder('Masukan Nama atau NIM anda').fill('Siti Aisyah');
     await page.getByRole('button', { name: 'Cari Nama' }).click();
+    await expect(page.getByRole('button', { name: 'Cari Nama' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Siti Aisyah' })).toBeVisible();
     await expect(page.getByText('NIM: 220105001')).toBeVisible();
     await expect(page.getByText('LULUS', { exact: true })).toBeVisible();
@@ -99,7 +105,7 @@ test.describe('Portal SKL Ujian Komprehensif (/SKL-Komprehensif)', () => {
     await expect(previewDialog.locator('canvas')).toBeVisible();
 
     const downloadPromise = page.waitForEvent('download');
-    await previewDialog.getByRole('button', { name: /Unduh SKL/i }).click();
+    await previewDialog.getByRole('button', { name: /^Unduh$/i }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe('SKL_220105001_Siti_Aisyah.pdf');
     await expect.poll(() => archivedRow).toBe(8);
@@ -132,7 +138,7 @@ test.describe('Portal SKL Ujian Komprehensif (/SKL-Komprehensif)', () => {
     });
 
     await page.goto('/SKL-Komprehensif');
-    await page.getByPlaceholder(/Ketik nama lengkap/i).fill('Budi');
+    await page.getByPlaceholder('Masukan Nama atau NIM anda').fill('Budi');
     await page.getByRole('button', { name: 'Cari Nama' }).click();
     const frame = page.locator('iframe[title="Surat Keterangan Lulus Ujian Lisan"]');
     await expect(frame).toBeVisible();

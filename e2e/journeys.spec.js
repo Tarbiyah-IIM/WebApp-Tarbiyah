@@ -378,6 +378,8 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await page.getByRole('button', { name: 'Administrasi', exact: true }).click();
     const adminSheetDialog = page.getByRole('dialog', { name: 'Administrasi' });
     await expect(adminSheetDialog).toBeVisible();
+    await expect(adminSheetDialog.getByRole('link', { name: 'Buka di Tab Baru' })).toHaveCount(0);
+    await expect(adminSheetDialog.locator('> div').first()).toHaveClass(/max-w-7xl/);
     await expect(adminSheetDialog.locator('iframe')).toHaveAttribute(
       'src',
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true'

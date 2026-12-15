@@ -296,8 +296,9 @@ export const portalPagesEn = {
       secondaryCta: {
         label: 'Administration',
         popup: true,
-        maxWidthClass: 'max-w-5xl',
-        iframeHeightClass: 'h-[76vh] min-h-[480px]',
+        hideExternalBar: true,
+        maxWidthClass: 'max-w-7xl',
+        iframeHeightClass: 'h-[78vh] min-h-[500px]',
         href: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true',
         modalUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true',
         externalUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true'

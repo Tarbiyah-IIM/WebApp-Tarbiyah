@@ -183,7 +183,7 @@ async function handleDownloadPdf() {
         <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
           <router-link to="/" class="inline-flex items-center gap-1 hover:text-brand-700 transition">
             <Home class="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{{ t('nav.home') }}</span>
+            <span>{{ t('portalPages.common.homeLabel') }}</span>
           </router-link>
           <ChevronRight class="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
           <router-link to="/akademik/ujian-komprehensif" class="hover:text-brand-700 transition">
@@ -271,11 +271,10 @@ async function handleDownloadPdf() {
           <button
             type="submit"
             :disabled="searching"
-            class="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-bold text-white shadow-sm hover:bg-brand-700 disabled:opacity-60 transition"
+            class="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-bold text-white shadow-sm hover:bg-brand-700 disabled:cursor-not-allowed transition"
           >
-            <Loader2 v-if="searching" class="h-4 w-4 animate-spin" aria-hidden="true" />
-            <Search v-else class="h-4 w-4" aria-hidden="true" />
-            <span>{{ searching ? t('sklPortal.searchingBtn') : t('sklPortal.searchBtn') }}</span>
+            <Search class="h-4 w-4" aria-hidden="true" />
+            <span>{{ t('sklPortal.searchBtn') }}</span>
           </button>
         </form>
 
@@ -405,13 +404,6 @@ async function handleDownloadPdf() {
         >
           <ArrowLeft class="h-4 w-4" aria-hidden="true" />
           <span>{{ t('sklPortal.backToExamBtn') }}</span>
-        </router-link>
-        <router-link
-          to="/"
-          class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-surface-border bg-white px-5 text-sm font-semibold text-slate-700 shadow-card hover:bg-brand-50 transition"
-        >
-          <Home class="h-4 w-4" aria-hidden="true" />
-          <span>{{ t('portalPages.common.backHomeBtn') }}</span>
         </router-link>
       </div>
     </div>
