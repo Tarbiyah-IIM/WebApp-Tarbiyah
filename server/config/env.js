@@ -87,6 +87,10 @@ export const env = {
     process.env.GUEST_LECTURE_SCRIPT_URL ||
     'https://script.google.com/macros/s/AKfycbwjx4f_R-H4MXwGpjMyI8X-BpGKASOTfkuwqMWp1JkjcvPRYyhiI9C00gMQTp351LHo/exec',
   hasPrivateGuestLectureUrl: Boolean(String(process.env.GUEST_LECTURE_SCRIPT_URL || '').trim()),
+  sklScriptUrl:
+    process.env.SKL_SCRIPT_URL ||
+    'https://script.google.com/macros/s/AKfycbx9POCBCg9pnPIRmhir0Xe0vDArAYdwzfeijBuO4RXcu5tQvIYuMfwChGdHHnDly0DudA/exec',
+  hasPrivateSklUrl: Boolean(String(process.env.SKL_SCRIPT_URL || '').trim()),
   appsScriptRelaySecret: resolveAppsScriptRelaySecret(),
   allowPublicRegister: nodeEnv === 'test' && process.env.ALLOW_PUBLIC_REGISTER === 'true',
   allowSandboxReset: nodeEnv === 'test' && process.env.ALLOW_SANDBOX_RESET === 'true'

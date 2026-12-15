@@ -227,6 +227,11 @@ export const portalPagesId = {
       customOtherTitle: 'Dokumen Terkait Ujian Lisan',
       customOtherLinks: [
         {
+          label: 'Portal SKL Komprehensif (Cetak Mandiri)',
+          badge: 'Buka Portal',
+          to: '/SKL-Komprehensif'
+        },
+        {
           label: 'Surat Keterangan Lulus',
           badge: 'Lihat',
           popup: true,

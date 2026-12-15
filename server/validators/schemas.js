@@ -262,7 +262,8 @@ const URL_FIELD_KEYS = new Set([
   'waAdminUrl',
   'waPmbUrl',
   'mapsEmbedUrl',
-  'guestLectureUrl'
+  'guestLectureUrl',
+  'sklKomprehensifUrl'
 ]);
 
 function isSafePortalUrl(value, key) {
@@ -270,7 +271,7 @@ function isSafePortalUrl(value, key) {
   const trimmed = value.trim();
   if (!trimmed) return true;
   if (/[\r\n\t]/.test(trimmed) || trimmed.includes('\\')) return false;
-  if (key === 'guestLectureUrl') {
+  if (key === 'guestLectureUrl' || key === 'sklKomprehensifUrl') {
     try {
       const parsed = new URL(trimmed);
       return parsed.protocol === 'https:' && parsed.hostname === 'script.google.com';
@@ -519,3 +520,47 @@ export const guestLectureSubmitSchema = z
       }
     });
   });
+
+export const sklArchivePdfSchema = z.object({
+  rowNumber: z.coerce.number().int().min(2, 'Nomor baris mahasiswa tidak valid.').max(100000),
+  base64Pdf: z
+    .string()
+    .trim()
+    .min(32, 'Data file PDF tidak valid.')
+    .max(11500000, 'Ukuran file PDF melebihi batas arsip.')
+    .regex(/^[A-Za-z0-9+/=\r\n]+$/, 'Format base64 PDF tidak valid.')
+});
+
+export const sklAdminAssetUploadSchema = z.object({
+  assetType: z.enum(['stamp', 'signature'], { message: 'Tipe aset SKL harus stamp atau signature.' }),
+  dataUrl: z
+    .string()
+    .trim()
+    .min(32, 'Data gambar aset tidak valid.')
+    .max(3000000, 'Ukuran gambar aset melebihi batas 2 MB.')
+    .superRefine((val, ctx) => {
+      const match = val.match(/^data:(image\/png|image\/jpeg);base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Format gambar aset harus berupa Data URL PNG atau JPG yang valid.'
+        });
+        return;
+      }
+      const buf = decodeBase64ImageBuffer(match[2]);
+      if (!buf || buf.length > 2 * 1024 * 1024) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Ukuran file gambar aset melebihi batas 2 MB.'
+        });
+        return;
+      }
+      const detectedMime = detectImageMimeFromBuffer(buf);
+      if (!detectedMime || detectedMime !== match[1]) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Isi biner gambar aset tidak sesuai dengan tipe PNG atau JPG.'
+        });
+      }
+    })
+});

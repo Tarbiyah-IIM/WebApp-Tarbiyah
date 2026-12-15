@@ -142,6 +142,13 @@ const portalSearchIndex = computed(() => {
       subtitle: t('guestLecture.heroHeading'),
       keywords: toSearchBlob([t('guestLecture.title'), t('guestLecture.heroHeading'), t('guestLecture.heroSubtitle')]),
       to: '/kuliah-tamu'
+    },
+    {
+      key: 'page-skl-komprehensif',
+      title: t('sklPortal.heading'),
+      subtitle: t('sklPortal.badge'),
+      keywords: toSearchBlob([t('sklPortal.heading'), t('sklPortal.subtitle'), 'SKL Komprehensif Ujian Lisan']),
+      to: '/SKL-Komprehensif'
     }
   ];
 });

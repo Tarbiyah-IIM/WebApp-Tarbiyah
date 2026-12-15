@@ -20,7 +20,8 @@ export const DEFAULT_CONTACTS = {
   addressText: '',
   phoneText: '',
   mapsEmbedUrl: 'https://www.google.com/maps?q=-7.584322,110.81806&z=17&hl=id&output=embed',
-  guestLectureUrl: 'https://script.google.com/macros/s/AKfycbwjx4f_R-H4MXwGpjMyI8X-BpGKASOTfkuwqMWp1JkjcvPRYyhiI9C00gMQTp351LHo/exec'
+  guestLectureUrl: 'https://script.google.com/macros/s/AKfycbwjx4f_R-H4MXwGpjMyI8X-BpGKASOTfkuwqMWp1JkjcvPRYyhiI9C00gMQTp351LHo/exec',
+  sklKomprehensifUrl: 'https://script.google.com/macros/s/AKfycbx9POCBCg9pnPIRmhir0Xe0vDArAYdwzfeijBuO4RXcu5tQvIYuMfwChGdHHnDly0DudA/exec'
 };
 
 export function safeParseCmsJson(raw, fallback) {
@@ -155,7 +156,8 @@ export function usePortalContent() {
       addressText: nonEmptyString(override.addressText, ''),
       phoneText: nonEmptyString(override.phoneText, ''),
       mapsEmbedUrl: sanitizeMapsEmbedUrl(override.mapsEmbedUrl, DEFAULT_CONTACTS.mapsEmbedUrl),
-      guestLectureUrl: sanitizeAppsScriptUrl(override.guestLectureUrl, DEFAULT_CONTACTS.guestLectureUrl)
+      guestLectureUrl: sanitizeAppsScriptUrl(override.guestLectureUrl, DEFAULT_CONTACTS.guestLectureUrl),
+      sklKomprehensifUrl: sanitizeAppsScriptUrl(override.sklKomprehensifUrl, DEFAULT_CONTACTS.sklKomprehensifUrl)
     };
   });
 

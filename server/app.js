@@ -55,6 +55,8 @@ app.use(
 // Route-specific body limit must be mounted before the global parser, otherwise
 // the 1mb global limit rejects guest-lecture photo payloads before it is reached.
 app.use('/api/v1/guest-lectures', express.json({ limit: '10mb' }));
+app.use('/api/v1/skl-komprehensif/archive', express.json({ limit: '10mb' }));
+app.use('/api/v1/admin/skl', express.json({ limit: '4mb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
@@ -107,6 +109,7 @@ const SITEMAP_PATHS = [
   '/publikasi/pkn',
   '/publikasi/jurnal',
   '/kuliah-tamu',
+  '/SKL-Komprehensif',
   '/privacy'
 ];
 

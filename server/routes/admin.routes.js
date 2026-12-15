@@ -40,6 +40,7 @@ import {
   adminUploadImage,
   getAdminOverview
 } from '../controllers/admin.controller.js';
+import { getAdminSklAssets, uploadAdminSklAsset } from '../controllers/skl.controller.js';
 import { authenticate, requireRole } from '../middlewares/auth.middleware.js';
 import { adminUploadLimiter, adminWriteLimiter, limitWrites } from '../middlewares/adminRateLimit.middleware.js';
 import { uploadImage } from '../middlewares/upload.middleware.js';
@@ -53,6 +54,7 @@ import {
   lecturerBodySchema,
   newsCategoryBodySchema,
   partnerBodySchema,
+  sklAdminAssetUploadSchema,
   statBodySchema,
   testimonialBodySchema
 } from '../validators/schemas.js';
@@ -111,5 +113,8 @@ router.patch('/settings', validateBody(adminSettingsUpdateSchema), adminUpdateSe
 
 router.post('/uploads', limitWrites(adminUploadLimiter), uploadImage.single('file'), adminUploadImage);
 router.delete('/uploads/:id', adminDeleteUploadedImage);
+
+router.get('/skl/assets', getAdminSklAssets);
+router.post('/skl/assets', limitWrites(adminUploadLimiter), validateBody(sklAdminAssetUploadSchema), uploadAdminSklAsset);
 
 export default router;

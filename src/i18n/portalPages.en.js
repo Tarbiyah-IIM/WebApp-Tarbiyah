@@ -227,6 +227,11 @@ export const portalPagesEn = {
       customOtherTitle: 'Oral Exam Documents',
       customOtherLinks: [
         {
+          label: 'Comprehensive Exam SKL Portal',
+          badge: 'Open Portal',
+          to: '/SKL-Komprehensif'
+        },
+        {
           label: 'Graduation Clearance Letter (SKL)',
           badge: 'View',
           popup: true,

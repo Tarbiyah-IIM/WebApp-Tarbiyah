@@ -35,6 +35,11 @@ const routes = [
     props: { pageKey: 'ujian-komprehensif' }
   },
   {
+    path: '/SKL-Komprehensif',
+    name: 'skl-komprehensif',
+    component: () => import('../views/SklKomprehensifView.vue')
+  },
+  {
     path: '/publikasi/ppl',
     name: 'publication-ppl',
     component: () => import('../views/PortalInfoPageView.vue'),

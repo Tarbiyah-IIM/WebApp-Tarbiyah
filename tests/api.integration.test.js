@@ -1073,4 +1073,188 @@ describe('Fakultas Tarbiyah Portal Integration & Sync Suite', () => {
       }
     }
   });
+
+  it('supports SKL Komprehensif relay search/preview/archive, admin asset RBAC & validation, and sitemap inclusion', async () => {
+    const sitemapRes = await request(app).get('/sitemap.xml');
+    expect(sitemapRes.status).toBe(200);
+    expect(sitemapRes.text).toContain('/SKL-Komprehensif');
+
+    const badSearch = await request(app).get('/api/v1/skl-komprehensif/search?q=a');
+    expect(badSearch.status).toBe(400);
+
+    const badPreview = await request(app).get('/api/v1/skl-komprehensif/preview/abc');
+    expect(badPreview.status).toBe(400);
+
+    const deniedAdminSkl = await request(app)
+      .get('/api/v1/admin/skl/assets')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(deniedAdminSkl.status).toBe(403);
+
+    const spoofedMimeRes = await request(app)
+      .post('/api/v1/admin/skl/assets')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        assetType: 'stamp',
+        dataUrl:
+          'data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+      });
+    expect(spoofedMimeRes.status).toBe(400);
+
+    const badCmsContactRes = await request(app)
+      .patch('/api/v1/admin/settings')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        cms_contacts: JSON.stringify({ sklKomprehensifUrl: 'https://evil.example.com/exec' })
+      });
+    expect(badCmsContactRes.status).toBe(400);
+
+    const tinyPngDataUrl =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, opts) => {
+      const target = String(url);
+      if (!target.startsWith('https://script.google.com/')) {
+        return realFetch(url, opts);
+      }
+      if (opts?.method === 'POST') {
+        const body = JSON.parse(String(opts.body || '{}'));
+        if (body.action === 'archivePdf') {
+          return new Response(
+            JSON.stringify({ ok: true, success: true, fileName: 'SKL_2201_Ahmad.pdf', fileId: 'drv-123' }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (body.action === 'adminAssets') {
+          return new Response(
+            JSON.stringify({ ok: true, success: true, assets: { kopDataUri: tinyPngDataUrl, hasKop: true } }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (body.action === 'adminUploadAsset') {
+          return new Response(
+            JSON.stringify({ ok: true, success: true, assetType: body.assetType, dataUri: body.dataUrl }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (body.action === 'search') {
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              success: true,
+              items: [
+                {
+                  rowNumber: 5,
+                  nama: 'Ahmad Fauzi',
+                  nim: '220101',
+                  programStudi: 'PAI',
+                  tanggalUjian: '10 Desember 2026',
+                  keterangan: 'LULUS'
+                }
+              ],
+              total: 1
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (body.action === 'preview') {
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              success: true,
+              certificate: {
+                rowNumber: 5,
+                nama: 'Ahmad Fauzi',
+                nim: '220101',
+                programStudi: 'PAI',
+                tanggalUjian: '10 Desember 2026',
+                keterangan: 'LULUS',
+                namaWadek: 'Wakil Dekan I',
+                nidn: '123456'
+              },
+              assets: { kopDataUri: tinyPngDataUrl, hasKop: true },
+              tanggalSurat: '15 Desember 2026',
+              pdfOwnerSecret: 'owner-secret-123'
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+      }
+      if (target.includes('api=search')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            success: true,
+            items: [
+              {
+                rowNumber: 5,
+                nama: 'Ahmad Fauzi',
+                nim: '220101',
+                programStudi: 'PAI',
+                tanggalUjian: '10 Desember 2026',
+                keterangan: 'LULUS'
+              }
+            ],
+            total: 1
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (target.includes('api=preview')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            success: true,
+            certificate: {
+              rowNumber: 5,
+              nama: 'Ahmad Fauzi',
+              nim: '220101',
+              programStudi: 'PAI',
+              tanggalUjian: '10 Desember 2026',
+              keterangan: 'LULUS',
+              namaWadek: 'Wakil Dekan I',
+              nidn: '123456'
+            },
+            assets: { kopDataUri: tinyPngDataUrl, hasKop: true },
+            tanggalSurat: '15 Desember 2026',
+            pdfOwnerSecret: 'owner-secret-123'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response('<html>Apps Script</html>', { status: 200 });
+    };
+
+    try {
+      const searchRes = await request(app).get('/api/v1/skl-komprehensif/search?q=Ahmad');
+      expect(searchRes.status).toBe(200);
+      expect(searchRes.body.ok).toBe(true);
+      expect(searchRes.body.data.items[0].nim).toBe('220101');
+
+      const previewRes = await request(app).get('/api/v1/skl-komprehensif/preview/5');
+      expect(previewRes.status).toBe(200);
+      expect(previewRes.body.data.certificate.namaWadek).toBe('Wakil Dekan I');
+
+      const archiveRes = await request(app).post('/api/v1/skl-komprehensif/archive').send({
+        rowNumber: 5,
+        base64Pdf: 'JVBERi0xLjQKJeLjz9MKNCAwIG9iago8PC9UeXBlL1BhZ2U+PgplbmRvYmo='
+      });
+      expect(archiveRes.status).toBe(200);
+      expect(archiveRes.body.fileId).toBe('drv-123');
+
+      const adminAssetsRes = await request(app)
+        .get('/api/v1/admin/skl/assets')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(adminAssetsRes.status).toBe(200);
+      expect(adminAssetsRes.body.assets.hasKop).toBe(true);
+
+      const uploadStampRes = await request(app)
+        .post('/api/v1/admin/skl/assets')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ assetType: 'stamp', dataUrl: tinyPngDataUrl });
+      expect(uploadStampRes.status).toBe(200);
+      expect(uploadStampRes.body.assetType).toBe('stamp');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
 });

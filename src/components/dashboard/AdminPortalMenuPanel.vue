@@ -53,7 +53,8 @@ const contactKeys = [
   'addressText',
   'phoneText',
   'mapsEmbedUrl',
-  'guestLectureUrl'
+  'guestLectureUrl',
+  'sklKomprehensifUrl'
 ];
 
 function hydrateNav(rawNav) {
@@ -66,7 +67,7 @@ function hydrateNav(rawNav) {
 function hydrateContacts(rawContacts) {
   const contactOverride = safeParseCmsJson(rawContacts, {});
   for (const key of contactKeys) {
-    if (key === 'guestLectureUrl') {
+    if (key === 'guestLectureUrl' || key === 'sklKomprehensifUrl') {
       contactForm[key] = contactOverride[key] !== undefined ? String(contactOverride[key]) : '';
     } else {
       contactForm[key] = contactOverride[key] !== undefined ? String(contactOverride[key]) : DEFAULT_CONTACTS[key];
@@ -166,7 +167,11 @@ function saveContacts() {
       </div>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div v-for="key in contactKeys" :key="key" :class="key === 'mapsEmbedUrl' || key === 'guestLectureUrl' ? 'md:col-span-2' : ''">
+        <div
+          v-for="key in contactKeys"
+          :key="key"
+          :class="key === 'mapsEmbedUrl' || key === 'guestLectureUrl' || key === 'sklKomprehensifUrl' ? 'md:col-span-2' : ''"
+        >
           <label :for="`cms-contact-${key}`" class="mb-1.5 block text-xs font-bold text-slate-600">
             {{ t(`adminDashboard.cmsPanel.portalMenus.fields.${key}`) }}
           </label>
@@ -174,7 +179,13 @@ function saveContacts() {
             :id="`cms-contact-${key}`"
             v-model="contactForm[key]"
             type="text"
-            :placeholder="key === 'guestLectureUrl' ? DEFAULT_CONTACTS.guestLectureUrl : ''"
+            :placeholder="
+              key === 'guestLectureUrl'
+                ? DEFAULT_CONTACTS.guestLectureUrl
+                : key === 'sklKomprehensifUrl'
+                  ? DEFAULT_CONTACTS.sklKomprehensifUrl
+                  : ''
+            "
             class="min-h-[42px] w-full rounded-xl border border-surface-border px-3.5 text-sm"
           />
         </div>

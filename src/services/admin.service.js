@@ -167,5 +167,13 @@ export const adminService = {
     } catch (err) {
       console.warn('[admin] pembersihan media gagal', err?.message || err);
     }
+  },
+  async getSklAssets() {
+    const { data } = await api.get('/admin/skl/assets', { timeout: 30000 });
+    return data;
+  },
+  async uploadSklAsset(payload) {
+    const { data } = await api.post('/admin/skl/assets', payload, { timeout: 35000 });
+    return data;
   }
 };

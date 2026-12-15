@@ -411,6 +411,7 @@ export default {
       backToSite: 'Website',
       profileSection: 'Profil & Visi Misi',
       academicLinks: 'Tautan Akademik Eksternal',
+      sklAssets: 'Portal SKL Ujian Lisan',
       showAllLinks: 'Lihat Semua Tautan & Kontak',
       groups: {
         site: {
@@ -636,7 +637,8 @@ export default {
           addressText: 'Alamat Kampus (opsional override)',
           phoneText: 'Nomor Telepon Kantor (opsional override)',
           mapsEmbedUrl: 'URL Embed Google Maps (https://www.google.com/maps...)',
-          guestLectureUrl: 'URL Google Apps Script /kuliah-tamu (https://script.google.com/...)'
+          guestLectureUrl: 'URL Google Apps Script /kuliah-tamu (https://script.google.com/...)',
+          sklKomprehensifUrl: 'URL Google Apps Script /SKL-Komprehensif (https://script.google.com/...)'
         }
       },
       portalPages: {
@@ -757,7 +759,59 @@ export default {
           isVisible: 'Tampilkan di Website Publik'
         }
       }
+    },
+    sklPanel: {
+      heading: 'Portal SKL Ujian Komprehensif (Stempel, Tanda Tangan & Kop)',
+      subtitle: 'Kelola aset resmi Surat Keterangan Lulus Ujian Lisan yang tersinkronisasi ke Google Drive dan halaman /SKL-Komprehensif.',
+      secretSyncedBadge: 'Relay Secret Aktif',
+      secretMissingBadge: 'Perlu APPS_SCRIPT_RELAY_SECRET',
+      openPublicBtn: 'Buka /SKL-Komprehensif',
+      kopTitle: 'Kop Surat Aktif',
+      kopEmpty: 'Kop Surat belum terbaca dari Google Drive.',
+      kopHint: 'Otomatis dimuat dari file Kop Surat Google Drive (SKL_KOP_FILE_ID).',
+      stampTitle: 'Stempel Fakultas',
+      stampEmpty: 'Belum ada gambar stempel terpasang.',
+      saveStampBtn: 'Simpan & Sinkronkan Stempel',
+      signatureTitle: 'Tanda Tangan Wakil Dekan I',
+      signatureEmpty: 'Belum ada gambar tanda tangan terpasang.',
+      saveSignatureBtn: 'Simpan & Sinkronkan Tanda Tangan',
+      invalidType: 'Format file harus PNG atau JPG.',
+      maxSizeError: 'Ukuran file gambar maksimal 2 MB.',
+      uploadSuccess: 'Aset SKL berhasil disimpan & disinkronkan ke portal publik.'
     }
+  },
+  sklPortal: {
+    breadcrumbLabel: 'SKL Komprehensif',
+    badge: 'Layanan Resmi Akademik',
+    heading: 'Surat Keterangan Lulus Ujian Lisan',
+    subtitle: 'Cari nama lengkap atau NIM Anda untuk mempratinjau dan mengunduh Surat Keterangan Lulus Ujian Komprehensif Fakultas Tarbiyah secara mandiri.',
+    searchPlaceholder: 'Ketik nama lengkap atau NIM Anda (minimal 2 huruf)...',
+    searchBtn: 'Cari Nama',
+    searchingBtn: 'Mencari...',
+    searchHint: 'Masukkan minimal 2 karakter sesuai data Ujian Komprehensif Fakultas Tarbiyah, lalu klik Lihat Surat untuk melihat pratinjau resmi A4.',
+    minCharsError: 'Masukkan minimal 2 karakter nama atau NIM.',
+    offlineDesc: 'Koneksi internet terputus. Pencarian dan unduh SKL memerlukan koneksi aktif.',
+    fallbackNotice: 'Menampilkan portal Apps Script SKL selama pembaruan endpoint JSON belum di-deploy di Google Apps Script.',
+    loadingTitle: 'Mencari data mahasiswa...',
+    loadingDesc: 'Mengambil daftar peserta Ujian Komprehensif terbaru.',
+    initialTitle: 'Siap Mencari Surat Keterangan Lulus',
+    initialDesc: 'Ketik nama atau NIM pada kolom pencarian di atas, lalu tekan Enter atau klik Cari Nama.',
+    emptyTitle: 'Data Mahasiswa Tidak Ditemukan',
+    emptyDesc: 'Periksa kembali ejaan nama atau NIM Anda, atau hubungi Admin Fakultas Tarbiyah.',
+    resultsCountSuffix: 'data ditemukan',
+    viewBtn: 'Lihat Surat',
+    backToExamBtn: 'Kembali ke Ujian Komprehensif',
+    previewModalTitle: 'Pratinjau Surat Keterangan Lulus',
+    previewLoadingTitle: 'Menyiapkan dokumen resmi A4...',
+    previewLoadingDesc: 'Memuat Kop Surat, stempel fakultas, tanda tangan Wakil Dekan I, dan tanggal hari ini.',
+    canvasAria: 'Pratinjau Dokumen Surat Keterangan Lulus Ujian Komprehensif',
+    protectionNote: 'Dokumen yang diunduh otomatis dirasterisasi ke kualitas cetak 300 DPI berproteksi izin PDF dan diarsipkan ke Google Drive Fakultas.',
+    closeBtn: 'Tutup',
+    downloadBtn: 'Unduh SKL (PDF)',
+    downloadingBtn: 'Memproses & Mengarsipkan...',
+    downloadAndArchiveSuccess: 'berhasil diunduh dan diarsipkan ke Google Drive.',
+    downloadOnlyArchiveWarn: 'berhasil diunduh ke perangkat, namun arsip Google Drive tertunda',
+    pdfFailedError: 'Gagal membuat file PDF terproteksi.'
   },
   toast: {
     success: 'Berhasil',

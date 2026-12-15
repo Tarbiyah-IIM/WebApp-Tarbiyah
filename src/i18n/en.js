@@ -411,6 +411,7 @@ export default {
       backToSite: 'Website',
       profileSection: 'Profile (Vision, Mission & Structure)',
       academicLinks: 'External Academic Links',
+      sklAssets: 'Oral Exam SKL Portal',
       showAllLinks: 'Show All Links & Contacts',
       groups: {
         site: {
@@ -636,7 +637,8 @@ export default {
           addressText: 'Campus Address (optional override)',
           phoneText: 'Office Phone Number (optional override)',
           mapsEmbedUrl: 'Google Maps Embed URL (https://www.google.com/maps...)',
-          guestLectureUrl: 'Guest Lecture Apps Script URL (https://script.google.com/...)'
+          guestLectureUrl: 'Guest Lecture Apps Script URL (https://script.google.com/...)',
+          sklKomprehensifUrl: 'Comprehensive SKL Apps Script URL (https://script.google.com/...)'
         }
       },
       portalPages: {
@@ -757,7 +759,59 @@ export default {
           isVisible: 'Visible on Public Portal'
         }
       }
+    },
+    sklPanel: {
+      heading: 'Comprehensive Exam SKL Portal (Stamp, Signature & Letterhead)',
+      subtitle: 'Manage official SKL clearance assets synchronized with Google Drive and /SKL-Komprehensif.',
+      secretSyncedBadge: 'Relay Secret Active',
+      secretMissingBadge: 'APPS_SCRIPT_RELAY_SECRET Required',
+      openPublicBtn: 'Open /SKL-Komprehensif',
+      kopTitle: 'Active Letterhead',
+      kopEmpty: 'Letterhead could not be loaded from Google Drive.',
+      kopHint: 'Automatically synced from the Google Drive letterhead file (SKL_KOP_FILE_ID).',
+      stampTitle: 'Faculty Stamp',
+      stampEmpty: 'No stamp image uploaded yet.',
+      saveStampBtn: 'Save & Sync Stamp',
+      signatureTitle: 'Vice Dean I Signature',
+      signatureEmpty: 'No signature image uploaded yet.',
+      saveSignatureBtn: 'Save & Sync Signature',
+      invalidType: 'Only PNG or JPG images are allowed.',
+      maxSizeError: 'Image file size must not exceed 2 MB.',
+      uploadSuccess: 'SKL asset saved and synchronized to the public portal.'
     }
+  },
+  sklPortal: {
+    breadcrumbLabel: 'SKL Clearance',
+    badge: 'Official Academic Service',
+    heading: 'Oral Comprehensive Exam Clearance Letter',
+    subtitle: 'Search by full name or Student ID (NIM) to preview and download your official Faculty of Tarbiyah Comprehensive Exam Clearance Letter (SKL).',
+    searchPlaceholder: 'Enter full name or NIM (minimum 2 characters)...',
+    searchBtn: 'Search',
+    searchingBtn: 'Searching...',
+    searchHint: 'Enter at least 2 characters matching the Comprehensive Exam records, then click View Letter to preview the A4 document.',
+    minCharsError: 'Please enter at least 2 characters for name or NIM.',
+    offlineDesc: 'Internet connection is offline. Searching and downloading SKL require an active connection.',
+    fallbackNotice: 'Showing embedded SKL Apps Script while the updated JSON API deployment is pending.',
+    loadingTitle: 'Searching student records...',
+    loadingDesc: 'Fetching latest Comprehensive Exam records.',
+    initialTitle: 'Ready to Search Your Clearance Letter',
+    initialDesc: 'Type your name or NIM in the search field above, then press Enter or click Search.',
+    emptyTitle: 'No Matching Student Found',
+    emptyDesc: 'Double-check your name or NIM spelling, or contact Faculty of Tarbiyah Administration.',
+    resultsCountSuffix: 'records found',
+    viewBtn: 'View Letter',
+    backToExamBtn: 'Back to Comprehensive Exam',
+    previewModalTitle: 'Clearance Letter Preview',
+    previewLoadingTitle: 'Preparing official A4 document...',
+    previewLoadingDesc: 'Loading letterhead, official stamp, Vice Dean I signature, and today’s date.',
+    canvasAria: 'Comprehensive Exam Clearance Letter Document Preview',
+    protectionNote: 'Downloaded documents are automatically rasterized at 300 DPI print quality with PDF permission protection and archived to Google Drive.',
+    closeBtn: 'Close',
+    downloadBtn: 'Download SKL (PDF)',
+    downloadingBtn: 'Processing & Archiving...',
+    downloadAndArchiveSuccess: 'downloaded and archived to Google Drive.',
+    downloadOnlyArchiveWarn: 'downloaded locally, while Google Drive archiving was deferred',
+    pdfFailedError: 'Failed to generate protected PDF document.'
   },
   toast: {
     success: 'Success',

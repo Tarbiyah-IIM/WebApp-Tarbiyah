@@ -1,4 +1,4 @@
-import { invalidateLandingCache } from '../config/cache.js';
+import { clearCacheByPrefix, invalidateLandingCache } from '../config/cache.js';
 import { listAdminAuditLog, recordAdminAction } from '../models/audit.model.js';
 import { readPagination } from '../utils/pagination.js';
 import { ALLOWED_IMAGE_MIME_TO_EXT, detectImageMimeFromBuffer } from '../middlewares/upload.middleware.js';
@@ -491,6 +491,9 @@ export async function adminUpdateSettings(req, res, next) {
       }
     }
     await invalidateLandingCache();
+    if (Object.prototype.hasOwnProperty.call(req.body, 'cms_contacts')) {
+      await clearCacheByPrefix('skl_');
+    }
     await recordAdminAction(req, { action: 'update', entity: 'site_settings', entityId: null, detail: Object.keys(req.body || {}) });
     return res.json({ settings });
   } catch (err) {

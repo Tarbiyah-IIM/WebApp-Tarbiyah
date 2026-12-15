@@ -39,6 +39,7 @@ import AdminFeaturesPanel from '../components/dashboard/AdminFeaturesPanel.vue';
 import AdminPortalMenuPanel from '../components/dashboard/AdminPortalMenuPanel.vue';
 import AdminPortalPagesPanel from '../components/dashboard/AdminPortalPagesPanel.vue';
 import AdminLecturersPanel from '../components/dashboard/AdminLecturersPanel.vue';
+import AdminSklAssetsPanel from '../components/dashboard/AdminSklAssetsPanel.vue';
 import AdminUsersPanel from '../components/dashboard/AdminUsersPanel.vue';
 import AdminConfirmModal from '../components/dashboard/AdminConfirmModal.vue';
 
@@ -200,6 +201,7 @@ const navGroups = computed(() => [
     items: [
       { navKey: 'page-persuratan', tab: 'pages', pageKey: 'page:administrasi-persuratan', label: t('nav.items.academic.correspondence'), icon: FileText },
       { navKey: 'page-komprehensif', tab: 'pages', pageKey: 'page:ujian-komprehensif', label: t('nav.items.academic.comprehensive'), icon: FileText },
+      { navKey: 'skl-assets', tab: 'skl-assets', label: t('adminDashboard.tree.sklAssets'), icon: Award },
       { navKey: 'menus-academic', tab: 'menus', menuSection: 'academic', label: t('adminDashboard.tree.academicLinks'), icon: Link2 }
     ]
   },
@@ -470,6 +472,8 @@ onMounted(() => {
         @delete-lecturer="handleDeleteLecturer"
         @dirty-change="setTabDirty('lecturers', $event)"
       />
+
+      <AdminSklAssetsPanel v-else-if="activeTab === 'skl-assets'" />
 
       <AdminUsersPanel
         v-else-if="activeTab === 'users'"

@@ -3,12 +3,19 @@ import rateLimit from 'express-rate-limit';
 import { deleteMe, getMe, updateMe } from '../controllers/auth.controller.js';
 import { getGuestLectureData, submitGuestLecture } from '../controllers/guestLecture.controller.js';
 import { getWorkPermitMeta, submitWorkPermit } from '../controllers/permit.controller.js';
+import { archiveSklPdf, getSklPreview, searchSklStudents } from '../controllers/skl.controller.js';
 import { getLanding, getPublicLecturers, getPublicMedia, getPublicNewsDetail, subscribeNewsletter } from '../controllers/public.controller.js';
 import { env } from '../config/env.js';
 import { authenticate } from '../middlewares/auth.middleware.js';
 import { AppError } from '../middlewares/error.middleware.js';
 import { validateBody } from '../middlewares/validate.middleware.js';
-import { guestLectureSubmitSchema, pplWorkPermitSchema, subscribeSchema, updateProfileSchema } from '../validators/schemas.js';
+import {
+  guestLectureSubmitSchema,
+  pplWorkPermitSchema,
+  sklArchivePdfSchema,
+  subscribeSchema,
+  updateProfileSchema
+} from '../validators/schemas.js';
 
 const router = Router();
 
@@ -98,6 +105,9 @@ router.get('/permits/work-permit/meta', relayReadLimiter, getWorkPermitMeta);
 router.post('/permits/work-permit', relayWriteLimiter, validateBody(pplWorkPermitSchema), submitWorkPermit);
 router.get('/guest-lectures', relayReadLimiter, getGuestLectureData);
 router.post('/guest-lectures', relayWriteLimiter, validateBody(guestLectureSubmitSchema), submitGuestLecture);
+router.get('/skl-komprehensif/search', relayReadLimiter, searchSklStudents);
+router.get('/skl-komprehensif/preview/:rowNumber', relayReadLimiter, getSklPreview);
+router.post('/skl-komprehensif/archive', relayWriteLimiter, validateBody(sklArchivePdfSchema), archiveSklPdf);
 
 router.get('/me', authenticate, getMe);
 router.patch('/me', profileWriteLimiter, authenticate, validateBody(updateProfileSchema), updateMe);
