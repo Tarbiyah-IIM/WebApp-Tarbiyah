@@ -18,14 +18,6 @@ const toast = useToast();
 const activePopupItem = ref(null);
 const workPermitModalOpen = ref(false);
 
-watch(
-  () => props.pageKey,
-  () => {
-    activePopupItem.value = null;
-    workPermitModalOpen.value = false;
-  }
-);
-
 const infoPages = computed(() => t('portalPages.infoPages') || {});
 const pageData = computed(() => mergeInfoPage(props.pageKey, infoPages.value[props.pageKey] || null));
 const categoryLabel = computed(() =>
@@ -33,6 +25,15 @@ const categoryLabel = computed(() =>
 );
 const highlightsGridClass = computed(() =>
   pageData.value?.highlights?.length === 1 ? 'sm:grid-cols-1' : 'sm:grid-cols-2'
+);
+
+watch(
+  () => props.pageKey,
+  () => {
+    workPermitModalOpen.value = false;
+    activePopupItem.value = pageData.value?.autoPopup ? { ...pageData.value.autoPopup } : null;
+  },
+  { immediate: true }
 );
 
 function handlePendingLink(item) {
@@ -126,8 +127,17 @@ const relatedPages = computed(() =>
             <span>{{ pageData.primaryCta.label }}</span>
             <ExternalLink v-if="pageData.primaryCta.icon !== 'download'" class="h-4 w-4" />
           </a>
+          <button
+            v-if="pageData.secondaryCta && (pageData.secondaryCta.popup || pageData.secondaryCta.modalUrl)"
+            type="button"
+            class="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-5 text-sm font-bold text-brand-700 hover:bg-brand-100 transition"
+            @click="handlePendingLink(pageData.secondaryCta)"
+          >
+            <span>{{ pageData.secondaryCta.label }}</span>
+            <ExternalLink class="h-4 w-4" aria-hidden="true" />
+          </button>
           <a
-            v-if="pageData.secondaryCta"
+            v-else-if="pageData.secondaryCta"
             :href="pageData.secondaryCta.href"
             target="_blank"
             rel="noopener noreferrer"
@@ -250,6 +260,29 @@ const relatedPages = computed(() =>
           <ArrowLeft class="h-4 w-4" />
           <span>{{ t('portalPages.common.backHomeBtn') }}</span>
         </router-link>
+      </section>
+    </template>
+
+    <template #sidebar-bottom>
+      <section
+        v-if="pageData?.secondarySection?.links?.length"
+        class="rounded-2xl border border-surface-border bg-white p-6 shadow-card space-y-3"
+      >
+        <h2 class="text-base font-extrabold text-brand-900">{{ pageData.secondarySection.title }}</h2>
+        <div class="space-y-2">
+          <a
+            v-for="item in pageData.secondarySection.links"
+            :key="item.label"
+            :href="item.href"
+            :download="item.download ? '' : undefined"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-surface-border bg-surface-page px-3.5 py-2.5 text-sm font-semibold text-brand-900 transition hover:border-brand-300 hover:bg-brand-50"
+          >
+            <span>{{ item.label }}</span>
+            <Download class="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+          </a>
+        </div>
       </section>
     </template>
   </PortalPageShell>

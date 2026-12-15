@@ -227,16 +227,8 @@ export const portalPagesId = {
       customOtherTitle: 'Dokumen Terkait Ujian Lisan',
       customOtherLinks: [
         {
-          label: 'Portal SKL Komprehensif (Cetak Mandiri)',
-          badge: 'Buka Portal',
-          to: '/SKL-Komprehensif'
-        },
-        {
           label: 'Surat Keterangan Lulus',
-          badge: 'Lihat',
-          popup: true,
-          modalUrl: 'https://drive.google.com/embeddedfolderview?id=13_dF8zydSGEh-21eJK16OgkKpDvwcW36#list',
-          externalUrl: 'https://drive.google.com/drive/folders/13_dF8zydSGEh-21eJK16OgkKpDvwcW36?usp=sharing'
+          to: '/SKL-Komprehensif'
         },
         {
           label: 'Panduan Akses laman MySkripsi',
@@ -253,6 +245,32 @@ export const portalPagesId = {
           externalUrl: 'https://drive.google.com/file/d/1YnuiT6SpPbanfejjqEwZITB6bwY0evCu/view?usp=sharing'
         }
       ],
+      secondarySection: {
+        title: 'Lembar Penilaian Ujian Lisan',
+        links: [
+          {
+            label: 'Form Mahasiswa PAI',
+            href: 'https://drive.google.com/uc?export=download&id=1Unz0osSSdOqsAQ_A2g-9HCboVORaOGYF',
+            download: true
+          },
+          {
+            label: 'Form Mahasiswa PGMI',
+            href: 'https://drive.google.com/uc?export=download&id=1O-qKbgZBfCrhY2AdippnxV0zg9vuz9gA',
+            download: true
+          },
+          {
+            label: 'Form Mahasiswa PIAUD',
+            href: 'https://drive.google.com/uc?export=download&id=1wHLIhHPY-9Bg3JXTv_eJNtL0vQQ3jPH_',
+            download: true
+          }
+        ]
+      },
+      autoPopup: {
+        label: 'Informasi Ujian Komprehensif',
+        popup: true,
+        modalUrl: 'https://drive.google.com/file/d/1OupeEudGEKYwPlw2aMSzFsID_i6MfeQJ/preview',
+        externalUrl: 'https://drive.google.com/file/d/1OupeEudGEKYwPlw2aMSzFsID_i6MfeQJ/view?usp=sharing'
+      },
       summary:
         'Evaluasi penguasaan keilmuan inti bagi mahasiswa tingkat akhir Fakultas Tarbiyah (PAI, PGMI, dan PIAUD) sebagai syarat akademik sebelum melaksanakan Munaqasyah, terintegrasi dengan portal MyLisan IIM Surakarta.',
       highlightsTitle: 'Ruang Lingkup & Materi Ujian',
@@ -271,6 +289,13 @@ export const portalPagesId = {
       primaryCta: {
         label: 'Registrasi',
         href: 'https://forms.gle/ZZWzX2kp2QbEdC9C8'
+      },
+      secondaryCta: {
+        label: 'Administrasi',
+        popup: true,
+        href: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true',
+        modalUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true',
+        externalUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true'
       }
     },
     ppl: {

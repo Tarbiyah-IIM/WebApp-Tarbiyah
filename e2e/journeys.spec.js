@@ -359,27 +359,51 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
       )
     ).toBeVisible();
     await page.goto('/akademik/ujian-komprehensif');
+    const infoAutoDialog = page.getByRole('dialog', { name: 'Informasi Ujian Komprehensif' });
+    await expect(infoAutoDialog).toBeVisible();
+    await expect(infoAutoDialog.locator('iframe')).toHaveAttribute(
+      'src',
+      'https://drive.google.com/file/d/1OupeEudGEKYwPlw2aMSzFsID_i6MfeQJ/preview'
+    );
+    await page.keyboard.press('Escape');
+    await expect(infoAutoDialog).toHaveCount(0);
+
     await expect(page.getByRole('heading', { level: 1, name: 'Ujian Komprehensif' })).toBeVisible();
     await expect(page.locator('main a', { hasText: 'Registrasi' }).first()).toHaveAttribute(
       'href',
       'https://forms.gle/ZZWzX2kp2QbEdC9C8'
     );
+    await page.getByRole('button', { name: 'Administrasi', exact: true }).click();
+    const adminSheetDialog = page.getByRole('dialog', { name: 'Administrasi' });
+    await expect(adminSheetDialog).toBeVisible();
+    await expect(adminSheetDialog.locator('iframe')).toHaveAttribute(
+      'src',
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true'
+    );
+    await page.keyboard.press('Escape');
+    await expect(adminSheetDialog).toHaveCount(0);
+
     await expect(page.locator('main aside').getByText('Pusat Layanan Tarbiyah')).toHaveCount(0);
     await expect(page.locator('main aside').getByText('Kembali ke Beranda')).toHaveCount(0);
     await expect(page.locator('main a', { hasText: 'Kembali ke Beranda' })).toHaveAttribute('href', '/');
     await expect(page.getByRole('heading', { name: 'Dokumen Terkait Ujian Lisan' })).toBeVisible();
     await expect(page.locator('main aside').getByText('Jurnal Fakultas Tarbiyah')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Surat Keterangan Lulus' })).toHaveAttribute('href', '/SKL-Komprehensif');
+    await expect(page.getByText('Portal SKL Komprehensif (Cetak Mandiri)')).toHaveCount(0);
 
-    await page.getByRole('button', { name: /Surat Keterangan Lulus/ }).click();
-    const sklDialog = page.getByRole('dialog', { name: 'Surat Keterangan Lulus' });
-    await expect(sklDialog).toBeVisible();
-    await expect(sklDialog.getByRole('button', { name: 'Tutup' })).toHaveCount(0);
-    await expect(sklDialog.locator('iframe')).toHaveAttribute(
-      'src',
-      'https://drive.google.com/embeddedfolderview?id=13_dF8zydSGEh-21eJK16OgkKpDvwcW36#list'
+    await expect(page.getByRole('heading', { name: 'Lembar Penilaian Ujian Lisan' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Form Mahasiswa PAI' })).toHaveAttribute(
+      'href',
+      'https://drive.google.com/uc?export=download&id=1Unz0osSSdOqsAQ_A2g-9HCboVORaOGYF'
     );
-    await page.keyboard.press('Escape');
-    await expect(sklDialog).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Form Mahasiswa PGMI' })).toHaveAttribute(
+      'href',
+      'https://drive.google.com/uc?export=download&id=1O-qKbgZBfCrhY2AdippnxV0zg9vuz9gA'
+    );
+    await expect(page.getByRole('link', { name: 'Form Mahasiswa PIAUD' })).toHaveAttribute(
+      'href',
+      'https://drive.google.com/uc?export=download&id=1wHLIhHPY-9Bg3JXTv_eJNtL0vQQ3jPH_'
+    );
 
     await page.getByRole('button', { name: /Panduan Akses laman MySkripsi/ }).click();
     const mySkripsiDialog = page.getByRole('dialog', { name: 'Panduan Akses laman MySkripsi' });

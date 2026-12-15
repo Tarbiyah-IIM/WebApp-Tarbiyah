@@ -131,10 +131,19 @@ export function usePortalContent() {
     if (localeCta.enabled === false) return null;
     const label = typeof localeCta.label === 'string' ? localeCta.label.trim() : '';
     const href = sanitizePortalUrl(localeCta.href, '');
-    if (!label || !href) {
+    const modalUrl = sanitizePortalUrl(
+      localeCta.modalUrl || (baseCta?.popup || baseCta?.modalUrl ? href : ''),
+      baseCta?.modalUrl || ''
+    );
+    if (!label || (!href && !modalUrl)) {
       return Object.keys(localeCta).length ? null : baseCta ? { ...baseCta } : null;
     }
-    return { ...(baseCta || {}), label, href };
+    return {
+      ...(baseCta || {}),
+      label,
+      href: href || modalUrl,
+      ...(modalUrl ? { modalUrl, externalUrl: sanitizePortalUrl(localeCta.externalUrl, href || modalUrl) } : {})
+    };
   }
 
   const navLinks = computed(() => {

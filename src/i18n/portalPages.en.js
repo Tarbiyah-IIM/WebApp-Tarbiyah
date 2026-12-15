@@ -227,16 +227,8 @@ export const portalPagesEn = {
       customOtherTitle: 'Oral Exam Documents',
       customOtherLinks: [
         {
-          label: 'Comprehensive Exam SKL Portal',
-          badge: 'Open Portal',
-          to: '/SKL-Komprehensif'
-        },
-        {
           label: 'Graduation Clearance Letter (SKL)',
-          badge: 'View',
-          popup: true,
-          modalUrl: 'https://drive.google.com/embeddedfolderview?id=13_dF8zydSGEh-21eJK16OgkKpDvwcW36#list',
-          externalUrl: 'https://drive.google.com/drive/folders/13_dF8zydSGEh-21eJK16OgkKpDvwcW36?usp=sharing'
+          to: '/SKL-Komprehensif'
         },
         {
           label: 'MySkripsi Portal Access Guide',
@@ -253,6 +245,32 @@ export const portalPagesEn = {
           externalUrl: 'https://drive.google.com/file/d/1YnuiT6SpPbanfejjqEwZITB6bwY0evCu/view?usp=sharing'
         }
       ],
+      secondarySection: {
+        title: 'Oral Exam Assessment Forms',
+        links: [
+          {
+            label: 'PAI Student Form',
+            href: 'https://drive.google.com/uc?export=download&id=1Unz0osSSdOqsAQ_A2g-9HCboVORaOGYF',
+            download: true
+          },
+          {
+            label: 'PGMI Student Form',
+            href: 'https://drive.google.com/uc?export=download&id=1O-qKbgZBfCrhY2AdippnxV0zg9vuz9gA',
+            download: true
+          },
+          {
+            label: 'PIAUD Student Form',
+            href: 'https://drive.google.com/uc?export=download&id=1wHLIhHPY-9Bg3JXTv_eJNtL0vQQ3jPH_',
+            download: true
+          }
+        ]
+      },
+      autoPopup: {
+        label: 'Comprehensive Exam Information',
+        popup: true,
+        modalUrl: 'https://drive.google.com/file/d/1OupeEudGEKYwPlw2aMSzFsID_i6MfeQJ/preview',
+        externalUrl: 'https://drive.google.com/file/d/1OupeEudGEKYwPlw2aMSzFsID_i6MfeQJ/view?usp=sharing'
+      },
       summary:
         'Core competency assessment for final-year Faculty of Tarbiyah students (PAI, PGMI, and PIAUD) as a mandatory prerequisite before Thesis Defense (Munaqasyah), integrated with the IIM Surakarta MyLisan portal.',
       highlightsTitle: 'Examination Scope & Topics',
@@ -271,6 +289,13 @@ export const portalPagesEn = {
       primaryCta: {
         label: 'Register',
         href: 'https://forms.gle/ZZWzX2kp2QbEdC9C8'
+      },
+      secondaryCta: {
+        label: 'Administration',
+        popup: true,
+        href: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true',
+        modalUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true',
+        externalUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true'
       }
     },
     ppl: {

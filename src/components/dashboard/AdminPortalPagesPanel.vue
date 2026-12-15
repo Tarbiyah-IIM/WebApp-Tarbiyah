@@ -132,7 +132,9 @@ function loadDraft() {
       primaryCtaHref: saved.primaryCta?.href ?? basePage.primaryCta?.href ?? '',
       hasSecondaryCta: saved.secondaryCta?.enabled === false ? false : Boolean(basePage.secondaryCta || saved.secondaryCta),
       secondaryCtaLabel: saved.secondaryCta?.label ?? basePage.secondaryCta?.label ?? '',
-      secondaryCtaHref: saved.secondaryCta?.href ?? basePage.secondaryCta?.href ?? '',
+      secondaryCtaHref:
+        saved.secondaryCta?.modalUrl ?? saved.secondaryCta?.href ?? basePage.secondaryCta?.modalUrl ?? basePage.secondaryCta?.href ?? '',
+      secondaryCtaIsPopup: Boolean(saved.secondaryCta?.popup || basePage.secondaryCta?.popup),
       hasSidebarAction: saved.sidebarAction?.enabled === false ? false : Boolean(basePage.sidebarAction),
       sidebarTitle: saved.sidebarAction?.title ?? basePage.sidebarAction?.title ?? '',
       sidebarButtonLabel: saved.sidebarAction?.buttonLabel ?? basePage.sidebarAction?.buttonLabel ?? '',
@@ -288,7 +290,17 @@ function saveCurrent() {
       ? { label: draft.value.primaryCtaLabel.trim(), href: draft.value.primaryCtaHref.trim() }
       : { enabled: false };
     localized.secondaryCta = draft.value.hasSecondaryCta
-      ? { label: draft.value.secondaryCtaLabel.trim(), href: draft.value.secondaryCtaHref.trim() }
+      ? {
+          label: draft.value.secondaryCtaLabel.trim(),
+          href: draft.value.secondaryCtaHref.trim(),
+          ...(draft.value.secondaryCtaIsPopup
+            ? {
+                popup: true,
+                modalUrl: draft.value.secondaryCtaHref.trim(),
+                externalUrl: draft.value.secondaryCtaHref.trim()
+              }
+            : {})
+        }
       : { enabled: false };
     localized.sidebarAction = draft.value.hasSidebarAction
       ? {

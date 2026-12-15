@@ -44,7 +44,8 @@ watch(
         }
       }, 9000);
     }
-  }
+  },
+  { immediate: true }
 );
 
 onBeforeUnmount(clearTimer);

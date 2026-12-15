@@ -78,7 +78,8 @@ test.describe('Portal SKL Ujian Komprehensif (/SKL-Komprehensif)', () => {
     });
 
     await page.goto('/akademik/ujian-komprehensif');
-    await page.getByRole('link', { name: /Portal SKL Komprehensif/i }).click();
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: 'Surat Keterangan Lulus' }).click();
     await expect(page).toHaveURL(/\/SKL-Komprehensif/);
     await expect(page.getByRole('heading', { level: 1, name: 'Surat Keterangan Lulus Ujian Lisan' })).toBeVisible();
 

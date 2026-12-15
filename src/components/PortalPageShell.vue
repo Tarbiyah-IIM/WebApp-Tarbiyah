@@ -172,6 +172,8 @@ onUnmounted(() => {
                 </template>
               </div>
             </section>
+
+            <slot name="sidebar-bottom" />
           </aside>
         </div>
       </StateFeedback>
