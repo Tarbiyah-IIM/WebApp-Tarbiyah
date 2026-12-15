@@ -268,6 +268,9 @@ export const portalPagesEn = {
       autoPopup: {
         label: 'Comprehensive Exam Information',
         popup: true,
+        hideExternalBar: true,
+        maxWidthClass: 'max-w-5xl',
+        iframeHeightClass: 'h-[76vh] min-h-[480px]',
         modalUrl: 'https://drive.google.com/file/d/1OupeEudGEKYwPlw2aMSzFsID_i6MfeQJ/preview',
         externalUrl: 'https://drive.google.com/file/d/1OupeEudGEKYwPlw2aMSzFsID_i6MfeQJ/view?usp=sharing'
       },
@@ -293,6 +296,8 @@ export const portalPagesEn = {
       secondaryCta: {
         label: 'Administration',
         popup: true,
+        maxWidthClass: 'max-w-5xl',
+        iframeHeightClass: 'h-[76vh] min-h-[480px]',
         href: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true',
         modalUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true',
         externalUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPYJahHtAr141UqzZbKnTqMWrUAkD_U1pBFOImm6ii6kYjxNSa1GdT6FRDM3jIJvyvbDjhwSEkwWNk/pubhtml?gid=1154988954&single=true'

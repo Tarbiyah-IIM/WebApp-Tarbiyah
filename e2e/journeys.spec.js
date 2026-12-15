@@ -361,6 +361,8 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await page.goto('/akademik/ujian-komprehensif');
     const infoAutoDialog = page.getByRole('dialog', { name: 'Informasi Ujian Komprehensif' });
     await expect(infoAutoDialog).toBeVisible();
+    await expect(infoAutoDialog.getByRole('link', { name: 'Buka di Tab Baru' })).toHaveCount(0);
+    await expect(infoAutoDialog.locator('> div').first()).toHaveClass(/max-w-5xl/);
     await expect(infoAutoDialog.locator('iframe')).toHaveAttribute(
       'src',
       'https://drive.google.com/file/d/1OupeEudGEKYwPlw2aMSzFsID_i6MfeQJ/preview'

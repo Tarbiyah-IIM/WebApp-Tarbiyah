@@ -52,7 +52,13 @@ onBeforeUnmount(clearTimer);
 </script>
 
 <template>
-  <ModalDialog :open="open" :title="item?.label || ''" header-variant="macos" @close="emit('close')">
+  <ModalDialog
+    :open="open"
+    :title="item?.label || ''"
+    header-variant="macos"
+    :max-width-class="item?.maxWidthClass || 'max-w-2xl'"
+    @close="emit('close')"
+  >
     <div v-if="item?.modalUrl" class="space-y-4">
       <div
         v-if="!item?.hideExternalBar"
@@ -73,13 +79,15 @@ onBeforeUnmount(clearTimer);
       <div class="relative overflow-hidden rounded-xl border border-surface-border bg-surface-page">
         <div
           v-if="iframeLoading"
-          class="flex h-[58vh] min-h-[320px] items-center justify-center text-xs font-semibold text-slate-500"
+          class="flex items-center justify-center text-xs font-semibold text-slate-500"
+          :class="item?.iframeHeightClass || 'h-[58vh] min-h-[320px]'"
         >
           {{ t('portalPages.common.loadingPreview') }}
         </div>
         <div
           v-else-if="iframeTimedOut"
-          class="flex h-[58vh] min-h-[320px] flex-col items-center justify-center gap-3 px-6 text-center"
+          class="flex flex-col items-center justify-center gap-3 px-6 text-center"
+          :class="item?.iframeHeightClass || 'h-[58vh] min-h-[320px]'"
         >
           <p class="max-w-md text-xs font-semibold leading-relaxed text-slate-600">
             {{ t('portalPages.common.embedNotice') }}
@@ -100,7 +108,7 @@ onBeforeUnmount(clearTimer);
           :src="item.modalUrl"
           :title="item.label"
           class="w-full border-0 bg-white"
-          :class="iframeLoading ? 'h-0 opacity-0' : 'h-[58vh] min-h-[320px] opacity-100'"
+          :class="iframeLoading ? 'h-0 opacity-0' : `${item?.iframeHeightClass || 'h-[58vh] min-h-[320px]'} opacity-100`"
           loading="eager"
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
           referrerpolicy="strict-origin-when-cross-origin"
