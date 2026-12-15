@@ -40,7 +40,9 @@ const {
 } = useNavMenus(t);
 
 const navRef = ref(null);
+const profileMenuRef = ref(null);
 const searchModalOpen = ref(false);
+const profileMenuOpen = ref(false);
 
 const dashboardRoute = computed(() => (auth.isAdmin ? '/admin' : '/'));
 
@@ -53,12 +55,16 @@ function handleDocumentClick(event) {
   if (navRef.value && !navRef.value.contains(event.target)) {
     closeDesktopDropdown();
   }
+  if (profileMenuRef.value && !profileMenuRef.value.contains(event.target)) {
+    profileMenuOpen.value = false;
+  }
 }
 
 function handleDocumentKeydown(event) {
   if (event.key === 'Escape') {
     closeDesktopDropdown();
     closeMobileSheet();
+    profileMenuOpen.value = false;
   }
 }
 
@@ -67,6 +73,7 @@ watch(
   () => {
     closeAllMenus();
     searchModalOpen.value = false;
+    profileMenuOpen.value = false;
   }
 );
 
@@ -95,10 +102,12 @@ function handleNavLinkClick(menu) {
 
 function openSearchModal() {
   closeAllMenus();
+  profileMenuOpen.value = false;
   searchModalOpen.value = true;
 }
 
 async function handleLogout() {
+  profileMenuOpen.value = false;
   await auth.logout();
   closeAllMenus();
   router.push('/');
@@ -231,24 +240,55 @@ async function handleLogout() {
           <Search class="h-4 w-4" />
         </button>
 
-        <template v-if="auth.isAuthenticated">
-          <router-link
-            v-if="auth.isAdmin"
-            :to="dashboardRoute"
-            class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-100 transition xl:px-4"
-          >
-            <LayoutDashboard class="h-4 w-4" />
-            <span>{{ auth.user.role.toUpperCase() }} {{ t('nav.panelSuffix') }}</span>
-          </router-link>
+        <div v-if="auth.isAuthenticated" ref="profileMenuRef" class="relative">
           <button
             type="button"
-            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-surface-border px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition xl:px-3.5"
-            @click="handleLogout"
+            data-testid="navbar-profile-trigger"
+            aria-haspopup="menu"
+            :aria-expanded="profileMenuOpen"
+            class="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-surface-border bg-white px-3 py-1.5 text-sm font-semibold text-brand-900 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+            @click="profileMenuOpen = !profileMenuOpen"
           >
-            <LogOut class="h-4 w-4" />
-            {{ t('nav.logout') }}
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-[11px] font-extrabold text-white">
+              {{ (auth.user?.name || 'P').charAt(0).toUpperCase() }}
+            </span>
+            <span>{{ t('nav.profileMenu') }}</span>
+            <ChevronDown
+              class="h-4 w-4 text-slate-500 transition-transform duration-150"
+              :class="{ 'rotate-180 text-brand-600': profileMenuOpen }"
+              aria-hidden="true"
+            />
           </button>
-        </template>
+
+          <div
+            v-if="profileMenuOpen"
+            role="menu"
+            :aria-label="t('nav.profileMenu')"
+            class="absolute right-0 top-full z-50 mt-1.5 w-48 rounded-2xl border border-surface-border bg-white p-1.5 shadow-float"
+          >
+            <router-link
+              v-if="auth.isAdmin"
+              :to="dashboardRoute"
+              role="menuitem"
+              data-testid="navbar-profile-dashboard"
+              class="flex min-h-[40px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+              @click="profileMenuOpen = false"
+            >
+              <LayoutDashboard class="h-4 w-4 text-brand-600" aria-hidden="true" />
+              <span>{{ t('nav.dashboardLabel') }}</span>
+            </router-link>
+            <button
+              type="button"
+              role="menuitem"
+              data-testid="navbar-profile-logout"
+              class="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-700 transition hover:bg-rose-50 hover:text-rose-700"
+              @click="handleLogout"
+            >
+              <LogOut class="h-4 w-4" aria-hidden="true" />
+              <span>{{ t('nav.logout') }}</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="flex shrink-0 items-center gap-1.5 lg:hidden">

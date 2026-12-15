@@ -17,6 +17,8 @@ export default {
     dashboardSuffix: 'Dashboard',
     login: 'Log In',
     logout: 'Log Out',
+    profileMenu: 'Profile',
+    dashboardLabel: 'Dashboard',
     toggleMenu: 'Toggle Menu',
     bottomNav: {
       ariaLabel: 'Bottom Navigation',
@@ -406,6 +408,7 @@ export default {
       users: 'Users & Roles'
     },
     viewWebsite: 'View Website',
+    settingsMenu: 'Settings',
     tree: {
       structureTab: 'Structure',
       backToSite: 'Website',

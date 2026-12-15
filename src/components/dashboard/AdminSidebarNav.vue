@@ -1,12 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { ArrowLeft, ChevronDown, ChevronRight, X } from 'lucide-vue-next';
-import ftarLogo from '../../assets/ftar-logo.png';
+import { ArrowLeft, CheckCircle2, ChevronDown, ChevronRight, RefreshCw, X } from 'lucide-vue-next';
 import { useI18n } from '../../composables/useI18n.js';
 
 const props = defineProps({
   navGroups: { type: Array, required: true },
   activeNavKey: { type: String, required: true },
+  syncing: { type: Boolean, default: false },
   isMobileDrawer: { type: Boolean, default: false }
 });
 
@@ -63,7 +63,7 @@ function handleItemClick(groupId, item) {
 <template>
   <div class="flex h-full flex-col">
     <div class="flex items-center justify-between gap-2 border-b border-surface-border px-3.5 py-3">
-      <div class="flex min-w-0 items-center gap-2.5">
+      <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
         <a
           href="/"
           target="_blank"
@@ -73,12 +73,15 @@ function handleItemClick(groupId, item) {
           <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
           <span>{{ t('adminDashboard.tree.backToSite') }}</span>
         </a>
-        <div class="flex min-w-0 items-center gap-2">
-          <img :src="ftarLogo" :alt="t('nav.logoAlt')" class="h-6 w-auto shrink-0 object-contain" />
-          <span class="truncate text-xs font-extrabold uppercase tracking-wide text-brand-900">
-            {{ t('adminDashboard.sidebarTitle') }}
-          </span>
-        </div>
+        <span
+          data-testid="admin-sync-badge"
+          class="inline-flex min-h-[28px] min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
+          :class="syncing ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'"
+        >
+          <RefreshCw v-if="syncing" class="h-3 w-3 shrink-0 animate-spin" aria-hidden="true" />
+          <CheckCircle2 v-else class="h-3 w-3 shrink-0" aria-hidden="true" />
+          <span class="truncate">{{ syncing ? t('adminDashboard.syncingBadge') : t('adminDashboard.syncedBadge') }}</span>
+        </span>
       </div>
 
       <button

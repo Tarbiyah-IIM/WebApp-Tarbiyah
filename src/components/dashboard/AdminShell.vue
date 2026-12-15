@@ -1,11 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import {
-  CheckCircle2,
+  ChevronDown,
   LogOut,
   Menu,
   Moon,
-  RefreshCw,
+  Settings,
   Sun
 } from 'lucide-vue-next';
 import LanguageDropdown from '../LanguageDropdown.vue';
@@ -28,6 +28,8 @@ const ui = useUiStore();
 const { t } = useI18n();
 const mobileDrawerOpen = ref(false);
 const mobileDrawerRef = ref(null);
+const profileMenuOpen = ref(false);
+const profileMenuRef = ref(null);
 
 const activeLocation = computed(() => {
   for (const group of props.navGroups) {
@@ -42,6 +44,38 @@ function selectNode(node) {
   mobileDrawerOpen.value = false;
 }
 
+function openAccountSettings() {
+  profileMenuOpen.value = false;
+  emit('open-account');
+}
+
+function handleAdminLogout() {
+  profileMenuOpen.value = false;
+  emit('logout');
+}
+
+function handleDocumentClick(event) {
+  if (profileMenuRef.value && !profileMenuRef.value.contains(event.target)) {
+    profileMenuOpen.value = false;
+  }
+}
+
+function handleDocumentKeydown(event) {
+  if (event.key === 'Escape') {
+    profileMenuOpen.value = false;
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleDocumentClick);
+  document.addEventListener('keydown', handleDocumentKeydown);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleDocumentClick);
+  document.removeEventListener('keydown', handleDocumentKeydown);
+});
+
 useFocusTrap(mobileDrawerRef, () => mobileDrawerOpen.value, {
   onEscape: () => {
     mobileDrawerOpen.value = false;
@@ -55,6 +89,7 @@ useFocusTrap(mobileDrawerRef, () => mobileDrawerOpen.value, {
       <AdminSidebarNav
         :nav-groups="navGroups"
         :active-nav-key="activeNavKey"
+        :syncing="syncing"
         @select-node="selectNode"
       />
     </aside>
@@ -76,6 +111,7 @@ useFocusTrap(mobileDrawerRef, () => mobileDrawerOpen.value, {
           <AdminSidebarNav
             :nav-groups="navGroups"
             :active-nav-key="activeNavKey"
+            :syncing="syncing"
             :is-mobile-drawer="true"
             @select-node="selectNode"
             @close-drawer="mobileDrawerOpen = false"
@@ -107,15 +143,6 @@ useFocusTrap(mobileDrawerRef, () => mobileDrawerOpen.value, {
           </div>
 
           <div class="flex shrink-0 items-center gap-2">
-            <span
-              class="hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold md:inline-flex"
-              :class="syncing ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'"
-            >
-              <RefreshCw v-if="syncing" class="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              <CheckCircle2 v-else class="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{{ syncing ? t('adminDashboard.syncingBadge') : t('adminDashboard.syncedBadge') }}</span>
-            </span>
-
             <LanguageDropdown compact />
 
             <button
@@ -131,29 +158,55 @@ useFocusTrap(mobileDrawerRef, () => mobileDrawerOpen.value, {
               <Sun v-else class="h-4 w-4 text-amber-500" aria-hidden="true" />
             </button>
 
-            <button
-              v-if="auth.user"
-              type="button"
-              data-testid="admin-account-trigger"
-              :title="t('adminDashboard.accountBtn')"
-              :aria-label="t('adminDashboard.accountBtn')"
-              class="hidden items-center gap-2 rounded-xl border border-surface-border bg-surface-page px-3 py-1.5 transition hover:border-brand-300 hover:bg-brand-50 md:inline-flex"
-              @click="emit('open-account')"
-            >
-              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-[11px] font-extrabold text-white">
-                {{ (auth.user.name || 'A').charAt(0).toUpperCase() }}
-              </span>
-              <span class="max-w-[130px] truncate text-xs font-bold text-brand-900">{{ auth.user.name }}</span>
-            </button>
+            <div v-if="auth.user" ref="profileMenuRef" class="relative">
+              <button
+                type="button"
+                data-testid="admin-profile-trigger"
+                aria-haspopup="menu"
+                :aria-expanded="profileMenuOpen"
+                :title="t('nav.profileMenu')"
+                class="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-surface-border bg-white px-3 py-1.5 text-xs font-bold text-brand-900 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                @click="profileMenuOpen = !profileMenuOpen"
+              >
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-extrabold text-white">
+                  {{ (auth.user.name || 'A').charAt(0).toUpperCase() }}
+                </span>
+                <span>{{ t('nav.profileMenu') }}</span>
+                <ChevronDown
+                  class="h-3.5 w-3.5 text-slate-500 transition-transform duration-150"
+                  :class="{ 'rotate-180 text-brand-600': profileMenuOpen }"
+                  aria-hidden="true"
+                />
+              </button>
 
-            <button
-              type="button"
-              class="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-surface-border bg-white px-3 text-xs font-bold text-slate-700 transition hover:bg-rose-50 hover:text-rose-700"
-              @click="emit('logout')"
-            >
-              <LogOut class="h-4 w-4" aria-hidden="true" />
-              <span>{{ t('nav.logout') }}</span>
-            </button>
+              <div
+                v-if="profileMenuOpen"
+                role="menu"
+                :aria-label="t('nav.profileMenu')"
+                class="absolute right-0 top-full z-50 mt-1.5 w-48 rounded-2xl border border-surface-border bg-white p-1.5 shadow-float"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-testid="admin-profile-settings"
+                  class="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+                  @click="openAccountSettings"
+                >
+                  <Settings class="h-4 w-4 text-brand-600" aria-hidden="true" />
+                  <span>{{ t('adminDashboard.settingsMenu') }}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-testid="admin-profile-logout"
+                  class="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-slate-700 transition hover:bg-rose-50 hover:text-rose-700"
+                  @click="handleAdminLogout"
+                >
+                  <LogOut class="h-4 w-4" aria-hidden="true" />
+                  <span>{{ t('nav.logout') }}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </header>

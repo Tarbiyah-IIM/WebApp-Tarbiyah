@@ -16,7 +16,9 @@ export default {
     panelSuffix: 'Panel',
     dashboardSuffix: 'Dashboard',
     login: 'Login',
-    logout: 'Logout',
+    logout: 'Log Out',
+    profileMenu: 'Profil',
+    dashboardLabel: 'Dashboard',
     toggleMenu: 'Toggle Menu',
     bottomNav: {
       ariaLabel: 'Navigasi Bawah',
@@ -406,6 +408,7 @@ export default {
       users: 'Pengguna & Peran'
     },
     viewWebsite: 'Lihat Website',
+    settingsMenu: 'Pengaturan',
     tree: {
       structureTab: 'Struktur',
       backToSite: 'Website',

@@ -669,7 +669,21 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await page.getByRole('button', { name: 'Masuk', exact: true }).click();
     await expect(page).toHaveURL(/\/admin/);
 
-    await page.getByRole('button', { name: 'Logout' }).click();
+    await expect(page.getByTestId('admin-sync-badge').first()).toContainText('Tersinkron ke Portal');
+    await expect(page.locator('aside').first().getByText('Admin Panel', { exact: false })).toHaveCount(0);
+
+    await page.goto('/');
+    await page.getByTestId('navbar-profile-trigger').click();
+    await expect(page.getByTestId('navbar-profile-dashboard')).toHaveText('Dashboard');
+    await expect(page.getByTestId('navbar-profile-logout')).toHaveText('Log Out');
+    await page.getByTestId('navbar-profile-dashboard').click();
+    await expect(page).toHaveURL(/\/admin/);
+
+    await page.getByTestId('admin-profile-trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Pengaturan Akun (ID/Email & Passcode)' })).toHaveCount(0);
+    await expect(page.getByTestId('admin-profile-settings')).toHaveText('Pengaturan');
+    await expect(page.getByTestId('admin-profile-logout')).toHaveText('Log Out');
+    await page.getByTestId('admin-profile-logout').click();
     await expect(page).toHaveURL('/');
 
     await page.goto('/login');
