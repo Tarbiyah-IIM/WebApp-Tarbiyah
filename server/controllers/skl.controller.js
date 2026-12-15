@@ -206,6 +206,7 @@ export async function searchSklStudents(req, res) {
 
 export async function getSklPreview(req, res) {
   const rowNumber = Number(req.params.rowNumber);
+  const nim = typeof req.query?.nim === 'string' ? req.query.nim.trim().slice(0, 40) : '';
   if (!Number.isInteger(rowNumber) || rowNumber < 2 || rowNumber > 100000) {
     return res.status(400).json({
       ok: false,
@@ -216,7 +217,7 @@ export async function getSklPreview(req, res) {
 
   const { scriptUrl, isPrivateEnvUrl } = await resolveSklScriptTarget();
   const forceRefresh = req.query?.refresh === '1' || req.query?.refresh === 'true';
-  const cacheKey = `${SKL_CACHE_PREFIX}preview_${hashKey(scriptUrl)}_${rowNumber}`;
+  const cacheKey = `${SKL_CACHE_PREFIX}preview_${hashKey(`${scriptUrl}:${rowNumber}:${nim.toLowerCase()}`)}`;
   if (!forceRefresh) {
     const cached = await getCache(cacheKey);
     if (cached) return res.json(cached);
@@ -224,11 +225,13 @@ export async function getSklPreview(req, res) {
 
   const abortTracker = createRelayAbortTracker(res);
   try {
+    const getParams = { row: String(rowNumber) };
+    if (nim) getParams.nim = nim;
     const parsed = await callSklUpstream({
       scriptUrl,
       isPrivateEnvUrl,
       api: 'preview',
-      getParams: { row: String(rowNumber) },
+      getParams,
       maxBytes: MAX_PREVIEW_RESPONSE_BYTES,
       timeoutMs: 25000,
       signal: abortTracker.signal,
@@ -245,17 +248,31 @@ export async function getSklPreview(req, res) {
     }
 
     if (!parsed.success) {
-      return res.status(404).json({
+      const msg = String(parsed.message || 'Data mahasiswa untuk SKL tidak ditemukan.');
+      const isBelumKrs = msg.toLowerCase().includes('belum krs') || msg.toLowerCase().includes('belum berstatus lulus');
+      return res.status(isBelumKrs ? 403 : 404).json({
         ok: false,
-        code: 'SKL_NOT_FOUND',
-        error: { message: parsed.message || 'Data mahasiswa untuk SKL tidak ditemukan.' }
+        code: isBelumKrs ? 'BELUM_KRS' : 'SKL_NOT_FOUND',
+        error: { message: msg }
+      });
+    }
+
+    const sanitized = sanitizePreviewPayload(parsed);
+    if (String(sanitized.certificate.keterangan || '').trim().toUpperCase() !== 'LULUS') {
+      return res.status(403).json({
+        ok: false,
+        code: 'BELUM_KRS',
+        error: {
+          message:
+            'Mahasiswa belum berstatus LULUS (Belum KRS). Silakan lakukan KRS terlebih dahulu melalui SIAKAD (iimsurakarta.siakadcloud.com).'
+        }
       });
     }
 
     const payload = {
       ok: true,
       needsAppsScriptDeploy: false,
-      data: sanitizePreviewPayload(parsed)
+      data: sanitized
     };
     await setCache(cacheKey, payload, CACHE_TTL_MS);
     return res.json(payload);
@@ -277,6 +294,7 @@ export async function archiveSklPdf(req, res) {
       postPayload: {
         action: 'archivePdf',
         rowNumber: req.body.rowNumber,
+        ...(req.body.nim ? { nim: req.body.nim } : {}),
         base64Pdf: req.body.base64Pdf
       },
       maxBytes: MAX_WRITE_RESPONSE_BYTES,

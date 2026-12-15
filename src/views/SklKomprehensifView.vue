@@ -10,7 +10,9 @@ import {
   Loader2,
   Search,
   ShieldCheck,
-  WifiOff
+  WifiOff,
+  ZoomIn,
+  ZoomOut
 } from 'lucide-vue-next';
 import FooterSection from '../components/FooterSection.vue';
 import ModalDialog from '../components/ModalDialog.vue';
@@ -44,6 +46,21 @@ const previewError = ref('');
 const downloadingPdf = ref(false);
 const activePreview = ref(null);
 const canvasRef = ref(null);
+const previewScrollRef = ref(null);
+const zoomLevel = ref(1);
+
+function isStudentEligible(item) {
+  return String(item?.keterangan || '').trim().toUpperCase() === 'LULUS';
+}
+
+function setPreviewZoom(nextScale) {
+  const clamped = Math.max(0.75, Math.min(2.5, Math.round(nextScale * 100) / 100));
+  zoomLevel.value = clamped;
+}
+
+function toggleDoubleClickZoom() {
+  setPreviewZoom(zoomLevel.value > 1 ? 1 : 1.75);
+}
 
 const resolvedFallbackUrl = computed(() => fallbackUrl.value || contacts.value.sklKomprehensifUrl);
 
@@ -95,13 +112,15 @@ async function handleSearch() {
 }
 
 async function openPreview(item) {
+  if (!isStudentEligible(item)) return;
   previewError.value = '';
   activePreview.value = null;
+  setPreviewZoom(1);
   previewLoading.value = true;
   previewModalOpen.value = true;
 
   try {
-    const res = await sklService.getPreview(item.rowNumber);
+    const res = await sklService.getPreview(item.rowNumber, { nim: item.nim });
     if (res?.needsAppsScriptDeploy) {
       previewModalOpen.value = false;
       needsAppsScriptDeploy.value = true;
@@ -111,6 +130,10 @@ async function openPreview(item) {
     activePreview.value = res?.data || null;
     await nextTick();
     await renderSklCertificateToCanvas(canvasRef.value, activePreview.value);
+    if (previewScrollRef.value) {
+      previewScrollRef.value.scrollTop = 0;
+      previewScrollRef.value.scrollLeft = 0;
+    }
   } catch (err) {
     previewError.value = extractApiError(err);
   } finally {
@@ -123,6 +146,7 @@ function closePreviewModal() {
   previewLoading.value = false;
   previewError.value = '';
   activePreview.value = null;
+  setPreviewZoom(1);
 }
 
 async function handleDownloadPdf() {
@@ -133,9 +157,10 @@ async function handleDownloadPdf() {
   try {
     const { fileName, base64Pdf } = await generateProtectedSklPdf(canvasRef.value, activePreview.value);
     const rowNumber = activePreview.value?.certificate?.rowNumber;
+    const nim = activePreview.value?.certificate?.nim || '';
     if (rowNumber && base64Pdf) {
       try {
-        await sklService.archivePdf({ rowNumber, base64Pdf });
+        await sklService.archivePdf({ rowNumber, nim, base64Pdf });
         toast.success(`${fileName} ${t('sklPortal.downloadAndArchiveSuccess')}`);
       } catch (archiveErr) {
         toast.info(`${fileName} ${t('sklPortal.downloadOnlyArchiveWarn')} (${extractApiError(archiveErr)})`);
@@ -325,23 +350,48 @@ async function handleDownloadPdf() {
                   <span
                     class="rounded-full px-3 py-1 font-bold"
                     :class="
-                      item.keterangan === 'LULUS'
+                      isStudentEligible(item)
                         ? 'bg-emerald-100 text-emerald-800'
                         : 'bg-rose-100 text-rose-800'
                     "
                   >
-                    {{ item.keterangan }}
+                    {{ item.keterangan || '-' }}
                   </span>
                 </div>
+                <p
+                  v-if="!isStudentEligible(item)"
+                  class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900"
+                >
+                  {{ t('sklPortal.notKrsNoticePrefix') }}
+                  <a
+                    href="https://iimsurakarta.siakadcloud.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-bold underline hover:text-amber-700"
+                  >
+                    {{ t('sklPortal.notKrsLinkLabel') }}
+                  </a>
+                  {{ t('sklPortal.notKrsNoticeSuffix') }}
+                </p>
               </div>
 
               <button
+                v-if="isStudentEligible(item)"
                 type="button"
                 class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-bold text-white hover:bg-brand-700 transition"
                 @click="openPreview(item)"
               >
                 <FileCheck2 class="h-4 w-4" aria-hidden="true" />
                 <span>{{ t('sklPortal.viewBtn') }}</span>
+              </button>
+              <button
+                v-else
+                type="button"
+                disabled
+                aria-disabled="true"
+                class="inline-flex min-h-[44px] shrink-0 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-5 text-sm font-bold text-rose-700 opacity-85"
+              >
+                <span>{{ t('sklPortal.notKrsBtn') }}</span>
               </button>
             </article>
           </div>
@@ -395,14 +445,50 @@ async function handleDownloadPdf() {
         </div>
 
         <div v-show="!previewLoading && activePreview" class="space-y-4">
-          <div class="overflow-hidden rounded-2xl border border-surface-border bg-slate-100 p-3 sm:p-4">
-            <canvas
-              ref="canvasRef"
-              width="2480"
-              height="3508"
-              :aria-label="t('sklPortal.canvasAria')"
-              class="mx-auto h-auto max-h-[62vh] w-full rounded-lg bg-white object-contain shadow-sm"
-            />
+          <div class="space-y-2.5 rounded-2xl border border-surface-border bg-slate-100 p-3 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium text-slate-600">{{ t('sklPortal.zoomHint') }}</span>
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  :disabled="zoomLevel <= 0.75"
+                  :aria-label="t('sklPortal.zoomOutAria')"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-surface-border bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-45 transition"
+                  @click="setPreviewZoom(zoomLevel - 0.25)"
+                >
+                  <ZoomOut class="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  :aria-label="t('sklPortal.zoomResetAria')"
+                  class="inline-flex h-8 min-w-[54px] items-center justify-center rounded-lg border border-surface-border bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                  @click="setPreviewZoom(1)"
+                >
+                  {{ Math.round(zoomLevel * 100) }}%
+                </button>
+                <button
+                  type="button"
+                  :disabled="zoomLevel >= 2.5"
+                  :aria-label="t('sklPortal.zoomInAria')"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-surface-border bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-45 transition"
+                  @click="setPreviewZoom(zoomLevel + 0.25)"
+                >
+                  <ZoomIn class="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <div ref="previewScrollRef" class="max-h-[62vh] overflow-auto rounded-xl bg-slate-200/70 p-2">
+              <canvas
+                ref="canvasRef"
+                width="2480"
+                height="3508"
+                :aria-label="t('sklPortal.canvasAria')"
+                :style="{ width: `${Math.round(zoomLevel * 100)}%` }"
+                class="mx-auto block h-auto rounded-lg bg-white shadow-sm"
+                :class="zoomLevel > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'"
+                @dblclick="toggleDoubleClickZoom"
+              />
+            </div>
           </div>
 
           <p class="text-xs leading-relaxed text-slate-500">

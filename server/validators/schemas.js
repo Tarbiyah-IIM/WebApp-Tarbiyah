@@ -523,6 +523,7 @@ export const guestLectureSubmitSchema = z
 
 export const sklArchivePdfSchema = z.object({
   rowNumber: z.coerce.number().int().min(2, 'Nomor baris mahasiswa tidak valid.').max(100000),
+  nim: z.string().trim().max(40).optional(),
   base64Pdf: z
     .string()
     .trim()

@@ -11,18 +11,23 @@ export const sklService = {
     return data;
   },
 
-  async getPreview(rowNumber, { refresh = false } = {}) {
+  async getPreview(rowNumber, { refresh = false, nim = '' } = {}) {
+    const params = {};
+    if (refresh) params.refresh = '1';
+    if (nim) params.nim = String(nim).trim();
     const { data } = await api.get(`/skl-komprehensif/preview/${rowNumber}`, {
-      params: refresh ? { refresh: '1' } : {},
+      params,
       timeout: 30000
     });
     return data;
   },
 
-  async archivePdf({ rowNumber, base64Pdf }) {
+  async archivePdf({ rowNumber, nim = '', base64Pdf }) {
+    const payload = { rowNumber, base64Pdf };
+    if (nim) payload.nim = String(nim).trim();
     const { data } = await api.post(
       '/skl-komprehensif/archive',
-      { rowNumber, base64Pdf },
+      payload,
       { timeout: 35000 }
     );
     return data;
