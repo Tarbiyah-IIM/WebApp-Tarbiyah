@@ -14,7 +14,7 @@ const emit = defineEmits(['select-node', 'close-drawer']);
 
 const { t } = useI18n();
 
-const expandedGroupIds = ref(new Set(['site', 'home']));
+const expandedGroupIds = ref(new Set(['site']));
 const inspectedGroupId = ref('site');
 
 function findGroupByNavKey(navKey) {
@@ -32,11 +32,7 @@ watch(
     const owner = findGroupByNavKey(nextKey);
     if (!owner) return;
     inspectedGroupId.value = owner.id;
-    if (!expandedGroupIds.value.has(owner.id)) {
-      const next = new Set(expandedGroupIds.value);
-      next.add(owner.id);
-      expandedGroupIds.value = next;
-    }
+    expandedGroupIds.value = new Set([owner.id]);
   },
   { immediate: true }
 );
@@ -51,13 +47,11 @@ function isGroupExpanded(groupId) {
 
 function handleGroupClick(group) {
   inspectedGroupId.value = group.id;
-  const next = new Set(expandedGroupIds.value);
-  if (next.has(group.id)) {
-    next.delete(group.id);
-  } else {
-    next.add(group.id);
+  if (expandedGroupIds.value.has(group.id)) {
+    expandedGroupIds.value = new Set();
+    return;
   }
-  expandedGroupIds.value = next;
+  expandedGroupIds.value = new Set([group.id]);
 }
 
 function handleItemClick(groupId, item) {

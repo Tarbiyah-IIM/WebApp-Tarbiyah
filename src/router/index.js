@@ -61,13 +61,13 @@ const routes = [
     path: '/login',
     name: 'login',
     component: () => import('../views/LoginView.vue'),
-    meta: { guestOnly: true }
+    meta: { guestOnly: true, hidePublicNav: true }
   },
   {
     path: '/forgot-password',
     name: 'forgot-password',
     component: () => import('../views/ForgotPasswordView.vue'),
-    meta: { guestOnly: true }
+    meta: { guestOnly: true, hidePublicNav: true }
   },
   {
     path: '/admin',
@@ -145,7 +145,7 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    return { path: '/login', query: { redirect: to.fullPath } };
+    return '/';
   }
 
   if (to.meta.guestOnly && auth.isAuthenticated) {
@@ -162,8 +162,8 @@ router.beforeEach(async (to) => {
 registerUnauthorizedRedirect(() => {
   const auth = useAuthStore();
   const current = router.currentRoute.value;
-  if (!auth.isAuthenticated && current?.meta?.requiresAuth && current.path !== '/login') {
-    router.push({ path: '/login', query: { redirect: current.fullPath } }).catch(() => {});
+  if (!auth.isAuthenticated && current?.meta?.requiresAuth) {
+    router.push('/').catch(() => {});
     return;
   }
   if (current?.meta?.roles && !current.meta.roles.includes(auth.user?.role)) {

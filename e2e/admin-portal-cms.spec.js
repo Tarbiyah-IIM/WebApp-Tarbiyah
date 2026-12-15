@@ -90,7 +90,8 @@ test('admin uploads news image directly to MySQL and displays it on homepage', a
 
   try {
     await page.goto('/admin');
-    await page.getByRole('button', { name: 'Berita', exact: true }).click();
+    await page.getByTestId('admin-tree-group-home').click();
+    await page.getByTestId('admin-nav-news').click();
     await page.getByRole('button', { name: 'Tambah Berita' }).first().click();
 
     const dialog = page.getByRole('dialog');
@@ -281,6 +282,7 @@ test('portal pages ID/EN saves avoid locales.id bloat and canceled news upload c
     expect(programsJson.pai?.locales?.en?.pmbUrl).toBe('https://pmb.iimsurakarta.ac.id/en');
 
     await switchLanguage(page, 'id');
+    await page.getByTestId('admin-tree-group-home').click();
     await page.getByTestId('admin-nav-news').click();
     await page.getByRole('button', { name: 'Tambah Berita' }).first().click();
 

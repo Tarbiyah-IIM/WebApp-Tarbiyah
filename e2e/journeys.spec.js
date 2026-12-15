@@ -6,7 +6,7 @@ async function switchLanguage(page, code) {
 }
 
 test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
-  test('J1: Landing sections, theme toggle, i18n, global search, /courses removal redirect, and 3x logo login', async ({ page }) => {
+  test('J1: Landing sections, theme toggle, i18n, global search, /courses removal redirect, and static navbar logo', async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
@@ -612,12 +612,13 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await mainNav.getByTestId('navbar-logo').click();
     await mainNav.getByTestId('navbar-logo').click();
     await mainNav.getByTestId('navbar-logo').click();
-    await expect(page).toHaveURL(/\/login/);
+    await page.waitForTimeout(200);
+    await expect(page).toHaveURL(/\/$/);
 
     expect(pageErrors).toEqual([]);
   });
 
-  test('J2: Tarbiyah login UI, admin forgot-password restriction, and RBAC guard', async ({
+  test('J2: Pop-up login without background, stealth /admin guard, forgot-password, and RBAC guard', async ({
     page,
     createIsolatedAdmin,
     createIsolatedStudent
@@ -626,11 +627,22 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     const isolatedAdmin = await createIsolatedAdmin('E2E Portal Admin');
 
     await page.goto('/admin');
-    await expect(page).toHaveURL(/\/login\?redirect=(?:\/|%2F)admin/);
-    await expect(page.getByRole('heading', { name: 'Masuk Portal Tarbiyah' })).toHaveCSS('text-align', 'center');
-    await expect(page.getByText('Masuk ke panel manajemen Fakultas Tarbiyah')).toHaveCSS('text-align', 'center');
-    await expect(page.getByPlaceholder('Masukkan Email atau ID Anda')).toBeVisible();
-    await expect(page.getByPlaceholder('Masukkan Kata Sandi Anda')).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.goto('/login');
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('navigation', { name: 'Main Navigation' })).toHaveCount(0);
+    await expect(page.locator('[style*="background-image"]')).toHaveCount(0);
+    const loginDialog = page.getByRole('dialog', { name: 'Masuk Portal Tarbiyah' });
+    await expect(loginDialog).toBeVisible();
+    await expect(loginDialog.getByRole('heading', { name: 'Masuk Portal Tarbiyah' })).toHaveCSS('text-align', 'center');
+    await expect(loginDialog.getByText('Masuk ke panel manajemen Fakultas Tarbiyah')).toHaveCSS('text-align', 'center');
+    await expect(loginDialog.getByPlaceholder('Masukkan Email atau ID Anda')).toBeVisible();
+    await expect(loginDialog.getByPlaceholder('Masukkan Kata Sandi Anda')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto('/login');
 
     await page.getByLabel('Email / ID').fill('tarbiyah@iim.ac.id');
     await page.getByLabel('Kata Sandi').fill('WrongPass!');
@@ -639,6 +651,8 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
 
     await page.getByRole('link', { name: 'Lupa kata sandi?' }).click();
     await expect(page).toHaveURL(/\/forgot-password/);
+    await expect(page.locator('[style*="background-image"]')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByLabel('Email Pemulihan Admin').fill('bukanemailadmin@gmail.com');
     await page.getByRole('button', { name: 'Kirim Token Pemulihan' }).click();
     await expect(page.getByRole('alert')).toContainText('Email pemulihan salah');
@@ -673,10 +687,14 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await page.goto('/admin');
 
     const adminTree = page.getByTestId('admin-sidebar-tree');
-    await expect(adminTree.getByRole('button', { name: 'CMS Halaman Utama' })).toBeVisible();
     await expect(adminTree.getByRole('button', { name: 'Pengguna & Peran' })).toBeVisible();
+    await expect(adminTree.getByRole('button', { name: 'CMS Halaman Utama' })).toHaveCount(0);
     await expect(adminTree.getByRole('button', { name: 'Katalog & Persetujuan' })).toHaveCount(0);
     await expect(page.getByText('Email Kontak')).toHaveCount(0);
+
+    await page.getByTestId('admin-tree-group-home').click();
+    await expect(adminTree.getByRole('button', { name: 'CMS Halaman Utama' })).toBeVisible();
+    await expect(adminTree.getByRole('button', { name: 'Pengguna & Peran' })).toHaveCount(0);
 
     const landingRes = await page.request.get('/api/v1/landing');
     expect(landingRes.ok()).toBeTruthy();
@@ -686,9 +704,12 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await expect(page.getByTestId('theme-toggle')).toHaveText('');
     await switchLanguage(page, 'en');
     await expect(page.getByRole('heading', { name: 'Faculty of Tarbiyah Portal Management' })).toBeVisible();
+    await page.getByTestId('admin-tree-group-site').click();
     await expect(adminTree.getByRole('button', { name: 'Users & Roles' })).toBeVisible();
+    await expect(adminTree.getByRole('button', { name: 'Home Page CMS' })).toHaveCount(0);
     await switchLanguage(page, 'id');
 
+    await page.getByTestId('admin-tree-group-home').click();
     await adminTree.getByRole('button', { name: 'Statistik', exact: true }).click();
     await expect(page.getByTestId('stats-filtered-heading')).toHaveText('Strip Hero');
     await expect(page.locator('article .rounded-full', { hasText: /^journey$/i })).toHaveCount(0);
@@ -696,6 +717,8 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await expect(page.getByTestId('stats-filtered-heading')).toHaveText('Tarbiyah dalam Angka');
     await expect(page.locator('article .rounded-full', { hasText: /^hero$/i })).toHaveCount(0);
 
+    await page.getByTestId('admin-tree-group-site').click();
+    await expect(adminTree.getByRole('button', { name: 'Statistik', exact: true })).toHaveCount(0);
     await adminTree.getByRole('button', { name: 'Pengguna & Peran', exact: true }).click();
     await page.getByTestId('open-account-modal-btn').click();
     const accountDialog = page.getByRole('dialog', { name: 'Pengaturan Akun (ID/Email & Passcode)' });
@@ -704,6 +727,7 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await page.keyboard.press('Escape');
     await expect(accountDialog).toHaveCount(0);
 
+    await page.getByTestId('admin-tree-group-home').click();
     await adminTree.getByRole('button', { name: 'CMS Halaman Utama', exact: true }).click();
     const titleInput = page.getByLabel('Judul Hero');
     await expect(titleInput).toHaveValue(/.+/);
@@ -718,6 +742,8 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(updatedTitle);
 
     await page.goto('/admin');
+    await page.getByTestId('admin-tree-group-home').click();
+    await adminTree.getByRole('button', { name: 'CMS Halaman Utama', exact: true }).click();
     const restoreInput = page.getByLabel('Judul Hero');
     await expect(restoreInput).toHaveValue(/.+/);
     await restoreInput.fill(originalTitle);
@@ -737,7 +763,8 @@ test.describe('Fakultas Tarbiyah Critical User Journeys', () => {
 
     try {
       await page.goto('/admin');
-      await page.getByRole('button', { name: 'Layanan & Mitra', exact: true }).click();
+      await page.getByTestId('admin-tree-group-home').click();
+      await page.getByTestId('admin-nav-partners').click();
       await page.getByPlaceholder('Nama Layanan / Mitra').fill(partnerName);
       await page.getByPlaceholder('https://...', { exact: true }).fill('https://ft.iim.ac.id/layanan-uji');
       await page.getByRole('button', { name: 'Simpan', exact: true }).click();

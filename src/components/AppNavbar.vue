@@ -41,8 +41,6 @@ const {
 
 const navRef = ref(null);
 const searchModalOpen = ref(false);
-const logoClickCount = ref(0);
-let logoClickTimer = null;
 
 const dashboardRoute = computed(() => (auth.isAdmin ? '/admin' : '/'));
 
@@ -80,37 +78,12 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener('click', handleDocumentClick);
   document.removeEventListener('keydown', handleDocumentKeydown);
-  resetLogoClickTracker();
 });
-
-function resetLogoClickTracker() {
-  logoClickCount.value = 0;
-  if (logoClickTimer) {
-    clearTimeout(logoClickTimer);
-    logoClickTimer = null;
-  }
-}
 
 function scrollToHomeTopIfAlreadyHome() {
   if (route.path === '/' && !route.hash && typeof window !== 'undefined') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-}
-
-function handleLogoClick() {
-  closeAllMenus();
-  logoClickCount.value += 1;
-  if (logoClickTimer) {
-    clearTimeout(logoClickTimer);
-  }
-  if (logoClickCount.value >= 3) {
-    resetLogoClickTracker();
-    router.push('/login');
-    return;
-  }
-  logoClickTimer = setTimeout(() => {
-    resetLogoClickTracker();
-  }, 1000);
 }
 
 function handleNavLinkClick(menu) {
@@ -144,7 +117,6 @@ async function handleLogout() {
       <div
         data-testid="navbar-logo"
         class="flex min-w-0 shrink-0 select-none items-center gap-2.5 min-h-[44px]"
-        @click="handleLogoClick"
       >
         <img
           :src="ftarLogo"

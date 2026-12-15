@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { LogIn } from 'lucide-vue-next';
-import gedungIimBg from '../assets/gedung-iim.webp';
+import ModalDialog from '../components/ModalDialog.vue';
 import { useAuthStore } from '../stores/auth.store.js';
 import { extractApiError } from '../services/api.js';
 import { useToast } from '../composables/useToast.js';
@@ -28,6 +28,10 @@ function resolveSafeRedirect(rawRedirect) {
   return trimmed;
 }
 
+function handleClosePopup() {
+  router.push('/');
+}
+
 async function handleLogin() {
   submitting.value = true;
   errorMessage.value = '';
@@ -51,23 +55,21 @@ async function handleLogin() {
 </script>
 
 <template>
-  <div
-    class="relative flex min-h-[calc(100vh-73px)] items-center justify-center bg-cover bg-center px-4 py-12"
-    :style="{ backgroundImage: 'url(' + gedungIimBg + ')' }"
-  >
-    <div class="absolute inset-0 bg-brand-900/55 backdrop-blur-[2px]"></div>
-
-    <div class="relative z-10 w-full max-w-md rounded-3xl border border-white/30 bg-white/95 p-8 shadow-float backdrop-blur-md">
-      <div class="text-center">
-        <h1 class="text-2xl font-extrabold text-brand-900">{{ t('auth.loginHeading') }}</h1>
-        <p class="mt-1 text-sm text-slate-600">{{ t('auth.loginSubtitle') }}</p>
-      </div>
+  <div class="min-h-screen bg-surface-page">
+    <ModalDialog
+      :open="true"
+      :title="t('auth.loginHeading')"
+      header-variant="macos"
+      max-width-class="max-w-md"
+      @close="handleClosePopup"
+    >
+      <p class="text-center text-sm text-slate-600">{{ t('auth.loginSubtitle') }}</p>
 
       <div v-if="errorMessage" role="alert" class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
         {{ errorMessage }}
       </div>
 
-      <form class="mt-6 space-y-4" @submit.prevent="handleLogin">
+      <form class="mt-5 space-y-4" @submit.prevent="handleLogin">
         <div>
           <label for="login-email" class="block text-sm font-semibold text-brand-900">{{ t('auth.emailLabel') }}</label>
           <input
@@ -107,6 +109,6 @@ async function handleLogin() {
           <span>{{ submitting ? t('auth.signingIn') : t('auth.submitLogin') }}</span>
         </button>
       </form>
-    </div>
+    </ModalDialog>
   </div>
 </template>

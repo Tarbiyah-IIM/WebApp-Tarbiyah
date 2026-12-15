@@ -54,6 +54,7 @@ test('admin manages news categories; refuses deletion while category is assigned
     categoryNames.splice(categoryNames.indexOf(category.name), 1);
 
     await page.goto('/admin');
+    await page.getByTestId('admin-tree-group-home').click();
     await page.getByTestId('admin-nav-news').click();
     await expect(page.getByRole('heading', { name: 'Kategori Berita' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Hapus kategori.*Akademik/ })).toBeVisible();
@@ -207,6 +208,7 @@ test('admin manages news categories; refuses deletion while category is assigned
     }
 
     await page.goto('/admin');
+    await page.getByTestId('admin-tree-group-home').click();
     await page.getByTestId('admin-nav-news').click();
     await expect(page.locator('[data-testid="admin-news-grid"] article')).toHaveCount(6);
     await expect(page.getByRole('heading', { name: fullArticle.name })).toBeVisible();

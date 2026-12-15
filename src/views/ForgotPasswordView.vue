@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { KeyRound } from 'lucide-vue-next';
-import gedungIimBg from '../assets/gedung-iim.webp';
+import ModalDialog from '../components/ModalDialog.vue';
 import { authService } from '../services/auth.service.js';
 import { extractApiError } from '../services/api.js';
 import { useToast } from '../composables/useToast.js';
@@ -19,6 +19,10 @@ const newPassword = ref('');
 const sandboxTokenInfo = ref('');
 const submitting = ref(false);
 const errorMessage = ref('');
+
+function handleClosePopup() {
+  router.push('/');
+}
 
 async function requestReset() {
   submitting.value = true;
@@ -57,26 +61,24 @@ async function confirmReset() {
 </script>
 
 <template>
-  <div
-    class="relative flex min-h-[calc(100vh-73px)] items-center justify-center bg-cover bg-center px-4 py-12"
-    :style="{ backgroundImage: 'url(' + gedungIimBg + ')' }"
-  >
-    <div class="absolute inset-0 bg-brand-900/55 backdrop-blur-[2px]"></div>
-
-    <div class="relative z-10 w-full max-w-md rounded-3xl border border-white/30 bg-white/95 p-8 shadow-float backdrop-blur-md">
-      <div class="flex items-center gap-2 text-brand-700 mb-2">
-        <KeyRound class="h-5 w-5" />
+  <div class="min-h-screen bg-surface-page">
+    <ModalDialog
+      :open="true"
+      :title="step === 'request' ? t('auth.forgotHeading') : t('auth.setNewHeading')"
+      header-variant="macos"
+      max-width-class="max-w-md"
+      @close="handleClosePopup"
+    >
+      <div class="flex items-center justify-center gap-2 text-brand-700 mb-3">
+        <KeyRound class="h-4 w-4" />
         <span class="text-xs font-bold uppercase tracking-wider">{{ t('auth.recoveryBadge') }}</span>
       </div>
-      <h1 class="text-2xl font-extrabold text-brand-900">
-        {{ step === 'request' ? t('auth.forgotHeading') : t('auth.setNewHeading') }}
-      </h1>
 
-      <div v-if="errorMessage" role="alert" class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+      <div v-if="errorMessage" role="alert" class="mt-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
         {{ errorMessage }}
       </div>
 
-      <form v-if="step === 'request'" class="mt-6 space-y-4" @submit.prevent="requestReset">
+      <form v-if="step === 'request'" class="mt-5 space-y-4" @submit.prevent="requestReset">
         <div>
           <label for="fp-email" class="block text-sm font-semibold text-brand-900">{{ t('auth.recoveryEmailLabel') }}</label>
           <input
@@ -135,6 +137,6 @@ async function confirmReset() {
       <p class="mt-5 text-center text-sm text-slate-600">
         <router-link to="/login" class="font-semibold text-brand-600 hover:underline">{{ t('auth.backToLogin') }}</router-link>
       </p>
-    </div>
+    </ModalDialog>
   </div>
 </template>
